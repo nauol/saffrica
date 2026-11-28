@@ -5345,6 +5345,37 @@ window.APP_DATA = {
   },
 
   /* Park-specific facts. Key = park id, then animal id. */
+  /* Pages de parcs (version courte) : rectangles « En bref », à propos, à savoir. Textes tirés des fiches du parc, sans chiffre nouveau (vérifié par script). Un parc sans entrée garde l'ancienne mise en page. */
+  parkBriefs: {
+    "kruger": {
+      cells: {
+        area: { v: { en: "≈ 19,600 km²", fr: "≈ 19 600 km²" } },
+        created: { v: { en: "1898", fr: "1898" }, x: { en: "Sabi Game Reserve; national park since 1926.", fr: "Réserve de Sabi ; parc national depuis 1926." } },
+        mammals: { v: { en: "148 species", fr: "148 espèces" } },
+        birds: { v: { en: "505 species", fr: "505 espèces" }, x: { en: "SANParks figure.", fr: "Chiffre SANParks." } },
+        best: { v: { en: "May to September", fr: "Mai à septembre" }, x: { en: "Dry season.", fr: "Saison sèche." } }
+      },
+      know: [
+        { k: { en: "When to look", fr: "Quand observer" }, t: { en: "Early morning and late afternoon, when animals gather at rivers and waterholes.", fr: "Tôt le matin et en fin d’après-midi, quand les animaux se rassemblent près des rivières et des points d’eau." } },
+        { k: { en: "Reptiles and amphibians", fr: "Reptiles et amphibiens" }, t: { en: "118 reptile species and 35 amphibian species.", fr: "118 espèces de reptiles et 35 espèces d’amphibiens." } },
+        { k: { en: "Before you go", fr: "Avant de partir" }, t: { en: "Check SANParks for current conditions.", fr: "Consultez SANParks pour les conditions actuelles." } }
+      ]
+    },
+    "maasai-mara": {
+      about: { en: "The Maasai Mara National Reserve is the northern part of the Mara-Serengeti ecosystem shared by Kenya and Tanzania, famous for the Great Migration of wildebeest and zebras and for its big cats.", fr: "La Réserve nationale du Maasai Mara forme la partie nord de l'écosystème Mara-Serengeti partagé entre le Kenya et la Tanzanie, célèbre pour la grande migration des gnous et des zèbres et pour ses grands félins." },
+      cells: {
+        area: { v: { en: "≈ 1,510 km²", fr: "≈ 1 510 km²" } },
+        created: { v: { en: "1961", fr: "1961" }, x: { en: "Protected since 1 September 1961.", fr: "Protégée depuis le 1er septembre 1961." } },
+        birds: { v: { en: "237 species", fr: "237 espèces" }, x: { en: "Mara Triangle list.", fr: "Liste du Mara Triangle." } },
+        best: { v: { en: "June to November", fr: "Juin à novembre" }, x: { en: "Great Migration.", fr: "Grande migration." } }
+      },
+      know: [
+        { k: { en: "When to look", fr: "Quand observer" }, t: { en: "The migration usually reaches the Mara around June–July and stays until about October–November; river crossings are hard to predict. Big cats hunt mostly early morning and late afternoon.", fr: "La migration arrive généralement vers juin-juillet et reste jusqu'en octobre-novembre environ ; les traversées de rivière sont difficiles à prévoir. Les grands félins chassent surtout tôt le matin et en fin d'après-midi." } },
+        { k: { en: "Where the wildlife lives", fr: "Où vit la faune" }, t: { en: "Most of the Mara's wildlife lives in the community conservancies around the reserve: the 2021 census found only about 16% of the counted animals inside it.", fr: "La majorité de la faune vit dans les conservancies communautaires autour de la réserve : le recensement de 2021 n'a trouvé qu'environ 16 % des animaux comptés à l'intérieur." } },
+        { k: { en: "Management", fr: "Gestion" }, t: { en: "Narok County Government; the Mara Triangle (about 510 km²) is run by the non-profit Mara Conservancy.", fr: "Gouvernement du comté de Narok ; le Mara Triangle (environ 510 km²) est géré par l'association Mara Conservancy." } }
+      ]
+    }
+  },
   animalBriefs: {
     "lion": {"world":{"v":{"en":"≈ 23,000","fr":"≈ 23 000"},"x":{"en":"Adults and sub-adults in Africa, 2023 (plus ≈ 670 in India). Decreasing.","fr":"Adultes et sub-adultes en Afrique, 2023 (plus ≈ 670 en Inde). En baisse."}},"weight":{"v":{"en":"120 – 250 kg","fr":"120 – 250 kg"},"x":{"en":"Males 150–250 kg, females 120–180 kg.","fr":"Mâles 150 à 250 kg, femelles 120 à 180 kg."}},"life":{"v":{"en":"10 – 14 years","fr":"10 – 14 ans"},"x":{"en":"In the wild.","fr":"À l’état sauvage."}},"diet":{"v":{"en":"Carnivore","fr":"Carnivore"},"x":{"en":"Zebra, wildebeest, buffalo, impala. Often hunts at dusk or at night.","fr":"Zèbres, gnous, buffles, impalas. Chasse souvent au crépuscule ou la nuit."}}},
     "elephant": {"world":{"v":{"en":"≈ 415,000","fr":"≈ 415 000"},"x":{"en":"Both African species, IUCN 2016 count. Savanna elephants down at least 60% in 50 years.","fr":"Les deux espèces d’Afrique, comptage UICN 2016. Savane : au moins −60 % en 50 ans."}},"weight":{"v":{"en":"Up to ≈ 6 t","fr":"Jusqu’à ≈ 6 t"},"x":{"en":"Bulls, over 3 m at the shoulder. Cows are smaller.","fr":"Mâles, plus de 3 m au garrot. Les femelles sont plus petites."}},"life":{"v":{"en":"60 – 70 years","fr":"60 – 70 ans"},"x":{"en":"Approximate lifespan.","fr":"Durée de vie approximative."}},"diet":{"v":{"en":"Herbivore","fr":"Herbivore"},"x":{"en":"Grass, leaves, bark, fruit. Up to ≈ 150 kg a day.","fr":"Herbe, feuilles, écorce, fruits. Jusqu’à ≈ 150 kg par jour."}}},

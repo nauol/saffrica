@@ -290,6 +290,13 @@ dl.facts.stack dt { font-weight: 600; }
 .tile .badge { margin: 0 12px; }
 .tile .gauge { margin: 2px 12px 0; }
 .tile.seen { box-shadow: 0 0 0 2.5px var(--brand-ink); }
+/* page de parc (version courte) : statut discret = point de couleur + texte */
+.tile .st { display: flex; align-items: center; gap: 6px; margin: 0 12px; font-size: .76rem; color: var(--muted); line-height: 1.2; }
+.sdot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #6b7280; }
+.sdot.LC { background: var(--st-lc); } .sdot.NT { background: var(--st-nt); } .sdot.VU { background: var(--st-vu); } .sdot.EN { background: var(--st-en); } .sdot.CR { background: var(--st-cr); }
+.know .krow { padding: 10px 0; border-top: 1px solid var(--line); }
+.know h2 + .krow { border-top: 0; }
+.know .krow p { margin: 0; }
 a.tile.seen::after { content: "✓"; position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .tilewrap { position: relative; display: flex; }
 .tilewrap > .tile { flex: 1; }
@@ -457,7 +464,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Related news",
       sources: "Sources",
       parkAbout: "About the park",
-      bestTime: "Best time to visit",
+      bestTime: "Best time to visit", pkAbout: "About", pkKnow: "Good to know", pkArea: "Area", pkCreated: "Established", pkMammals: "Mammals", pkBirds: "Birds", pkAnimals: "Animals in Saffrica", pkAnimalsWord: "animals",
       whatsNew: "What’s new",
       back: "Back", backPhoto: "Back to the photo", langLbl: "Language",
       accTitle: "Create your account", accLead: "Sign in with Google to keep your animals and your sightings, even if you change phones.", accPrivacy: "Your name and email are never shown to other users.", accLoading: "Connecting…", accOffline: "You need a connection to sign in. Try again when you are online.", accGisErr: "Google sign-in could not be loaded. Check your connection and try again.", accLoginErr: "Sign-in failed. Please try again.",
@@ -597,7 +604,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Actualités liées",
       sources: "Sources",
       parkAbout: "À propos du parc",
-      bestTime: "Meilleure période",
+      bestTime: "Meilleure période", pkAbout: "À propos", pkKnow: "À savoir", pkArea: "Superficie", pkCreated: "Création", pkMammals: "Mammifères", pkBirds: "Oiseaux", pkAnimals: "Animaux dans Saffrica", pkAnimalsWord: "animaux",
       whatsNew: "Nouveautés",
       back: "Retour", backPhoto: "Retour à la photo", langLbl: "Langue",
       accTitle: "Créez votre compte", accLead: "Connectez-vous avec Google pour garder vos animaux et vos observations, même si vous changez de téléphone.", accPrivacy: "Votre nom et votre adresse ne sont jamais montrés aux autres utilisateurs.", accLoading: "Connexion…", accOffline: "Il faut du réseau pour vous connecter. Réessayez quand vous êtes en ligne.", accGisErr: "La connexion Google n’a pas pu se charger. Vérifiez votre réseau et réessayez.", accLoginErr: "La connexion a échoué. Réessayez.",
@@ -1624,32 +1631,50 @@ body.is-fiche .footer { padding-bottom: 100px; }
     return { html: html };
   }
 
+  /* page de parc, version courte : rectangles « En bref », à propos, à savoir, bouton Observations */
+  function parkBriefTop(p, pc, br) {
+    var c = br.cells || {};
+    function cell(label, k) { return factCell(label, c[k] ? tr(c[k].v) : "", c[k] && c[k].x ? tr(c[k].x) : ""); }
+    var grid = '<div class="factgrid">' + cell(T().pkArea, "area") + cell(T().pkCreated, "created") + cell(T().bestTime, "best") + cell(T().pkBirds, "birds") + cell(T().pkMammals, "mammals") +
+      factCell(T().pkAnimals, p.animals.length + " " + T().pkAnimalsWord, "") + "</div>";
+    var know = (br.know || []).map(function (r) { return '<div class="krow"><span class="k">' + esc(tr(r.k)) + "</span><p>" + esc(tr(r.t)) + "</p></div>"; }).join("");
+    return '<p class="eyebrow">' + esc(pc ? countryName(pc) : "") + "</p><h1>" + esc(tr(p.name)) + '</h1><p class="meta" style="margin-bottom:14px">' + esc(tr(p.region)) + "</p>" + grid +
+      '<section class="card tsec"><h2>' + esc(T().pkAbout) + "</h2><p>" + esc(tr(br.about || p.about)) + "</p></section>" +
+      (know ? '<section class="card tsec know"><h2>' + esc(T().pkKnow) + "</h2>" + know + "</section>" : "") +
+      '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>";
+  }
   function viewPark(id) {
     var p = findPark(id);
     if (!p) return viewCountries();
     var facts = p.facts.map(function (f) {
       return "<dt>" + esc(tr(f.label)) + "</dt><dd>" + esc(tr(f.value)) + "</dd>";
     }).join("");
+    var briefPark = !!(D.parkBriefs && D.parkBriefs[p.id]);
     var tiles = orderAnimals(p.animals).map(function (aid) {
       var a = D.animals[aid];
       return '<a class="tile ' + (isSeen(aid) ? "seen" : "unseen") + '" data-k="' + esc(norm(a.name.en + " " + a.name.fr + " " + a.sci)) + '" href="#/p/' + p.id + "/a/" + aid + '">' +
         photo(a) + '<span class="nm">' + esc(tr(a.name)) + "</span>" +
-        '<span class="badge ' + a.status + '">' + esc(tr(D.status[a.status])) + "</span>" + gauge(a.status, "sm") + "</a>";
+        (briefPark ? '<span class="st"><i class="sdot ' + a.status + '"></i>' + esc(tr(D.status[a.status])) + "</span>"
+          : '<span class="badge ' + a.status + '">' + esc(tr(D.status[a.status])) + "</span>" + gauge(a.status, "sm")) + "</a>";
     }).join("");
     var nSeen = p.animals.filter(isSeen).length;
     var pc = findCountry(p.country);
-    var html = '<p class="eyebrow">' + esc(pc ? countryName(pc) : "") + "</p><h1>" + esc(tr(p.name)) + '</h1><p class="meta" style="margin-bottom:14px">' + esc(tr(p.region)) + "</p>" +
+    var br = D.parkBriefs && D.parkBriefs[p.id];
+    var top = '<p class="eyebrow">' + esc(pc ? countryName(pc) : "") + "</p><h1>" + esc(tr(p.name)) + '</h1><p class="meta" style="margin-bottom:14px">' + esc(tr(p.region)) + "</p>" +
       '<div class="card park"><p style="margin:0 0 8px">' + esc(tr(p.about)) + "</p>" +
       '<dl class="facts stack">' + facts + "</dl>" +
       '<p class="note"><strong>' + esc(T().bestTime) + ":</strong> " + esc(tr(p.bestTime)) + "</p>" +
       "<details><summary>" + esc(T().sources) + "</summary>" + sourceList(p.sources) + "</details></div>" +
-      '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>" +
+      '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>";
+    if (br) top = parkBriefTop(p, pc, br);
+    var html = top +
       "<h2 style=\"font-size:1.4rem;margin-top:22px\">" + esc(T().pickAnimal) + '</h2><p class="lead">' + esc(T().pickAnimalLead) + "</p>" +
-      '<p class="meta seenline"><strong>' + nSeen + " / " + p.animals.length + " " + esc(T().seenCount) + "</strong></p>" +
+      '<p class="meta seenline">' + (br ? "" : "<strong>") + nSeen + " / " + p.animals.length + " " + esc(T().seenCount) + (br ? "" : "</strong>") + "</p>" +
       '<input class="search" id="q" type="search" placeholder="' + esc(T().search) + '" autocomplete="off">' +
       '<p class="meta qcount" id="qcount" hidden></p>' +
       '<div class="grid" id="items">' + tiles + "</div>" +
       '<p class="empty" id="none" hidden>' + esc(T().noResults) + "</p>" +
+      (br ? '<section class="card srcfold"><details><summary>' + esc(T().sources) + " (" + p.sources.length + ")</summary>" + sourceList(p.sources) + "</details></section>" : "") +
       legendCard();
     return {
       html: html,
