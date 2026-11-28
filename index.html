@@ -297,6 +297,9 @@ dl.facts.stack dt { font-weight: 600; }
 .know .krow { padding: 10px 0; border-top: 1px solid var(--line); }
 .know h2 + .krow { border-top: 0; }
 .know .krow p { margin: 0; }
+.know details.kmore { border-top: 1px solid var(--line); margin-top: 2px; }
+.know details.kmore summary { color: var(--brand-ink); font-size: .9rem; font-weight: 650; }
+.know details.kmore .krow:first-of-type { border-top: 0; }
 a.tile.seen::after { content: "✓"; position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .tilewrap { position: relative; display: flex; }
 .tilewrap > .tile { flex: 1; }
@@ -464,7 +467,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Related news",
       sources: "Sources",
       parkAbout: "About the park",
-      bestTime: "Best time to visit", pkAbout: "About", pkKnow: "Good to know", pkArea: "Area", pkCreated: "Established", pkMammals: "Mammals", pkBirds: "Birds", pkAnimals: "Animals in Saffrica", pkAnimalsWord: "animals",
+      bestTime: "Best time to visit", pkAbout: "About", pkKnow: "Good to know", pkArea: "Area", pkCreated: "Established", pkMammals: "Mammals", pkBirds: "Birds", pkAnimals: "Animals in Saffrica", pkAnimalsWord: "animals", pkMore: "Other figures and sources",
       whatsNew: "What’s new",
       back: "Back", backPhoto: "Back to the photo", langLbl: "Language",
       accTitle: "Create your account", accLead: "Sign in with Google to keep your animals and your sightings, even if you change phones.", accPrivacy: "Your name and email are never shown to other users.", accLoading: "Connecting…", accOffline: "You need a connection to sign in. Try again when you are online.", accGisErr: "Google sign-in could not be loaded. Check your connection and try again.", accLoginErr: "Sign-in failed. Please try again.",
@@ -604,7 +607,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Actualités liées",
       sources: "Sources",
       parkAbout: "À propos du parc",
-      bestTime: "Meilleure période", pkAbout: "À propos", pkKnow: "À savoir", pkArea: "Superficie", pkCreated: "Création", pkMammals: "Mammifères", pkBirds: "Oiseaux", pkAnimals: "Animaux dans Saffrica", pkAnimalsWord: "animaux",
+      bestTime: "Meilleure période", pkAbout: "À propos", pkKnow: "À savoir", pkArea: "Superficie", pkCreated: "Création", pkMammals: "Mammifères", pkBirds: "Oiseaux", pkAnimals: "Animaux dans Saffrica", pkAnimalsWord: "animaux", pkMore: "Autres chiffres et sources",
       whatsNew: "Nouveautés",
       back: "Retour", backPhoto: "Retour à la photo", langLbl: "Langue",
       accTitle: "Créez votre compte", accLead: "Connectez-vous avec Google pour garder vos animaux et vos observations, même si vous changez de téléphone.", accPrivacy: "Votre nom et votre adresse ne sont jamais montrés aux autres utilisateurs.", accLoading: "Connexion…", accOffline: "Il faut du réseau pour vous connecter. Réessayez quand vous êtes en ligne.", accGisErr: "La connexion Google n’a pas pu se charger. Vérifiez votre réseau et réessayez.", accLoginErr: "La connexion a échoué. Réessayez.",
@@ -1637,7 +1640,11 @@ body.is-fiche .footer { padding-bottom: 100px; }
     function cell(label, k) { return factCell(label, c[k] ? tr(c[k].v) : "", c[k] && c[k].x ? tr(c[k].x) : ""); }
     var grid = '<div class="factgrid">' + cell(T().pkArea, "area") + cell(T().pkCreated, "created") + cell(T().bestTime, "best") + cell(T().pkBirds, "birds") + cell(T().pkMammals, "mammals") +
       factCell(T().pkAnimals, p.animals.length + " " + T().pkAnimalsWord, "") + "</div>";
-    var know = (br.know || []).map(function (r) { return '<div class="krow"><span class="k">' + esc(tr(r.k)) + "</span><p>" + esc(tr(r.t)) + "</p></div>"; }).join("");
+    function krow(r) { return '<div class="krow"><span class="k">' + esc(tr(r.k)) + "</span><p>" + esc(tr(r.t)) + "</p></div>"; }
+    var rows = br.know || [];
+    var more = rows.filter(function (r) { return r.f; });
+    var know = rows.filter(function (r) { return !r.f; }).map(krow).join("") +
+      (more.length ? '<details class="kmore"><summary>' + esc(T().pkMore) + "</summary>" + more.map(krow).join("") + "</details>" : "");
     return '<p class="eyebrow">' + esc(pc ? countryName(pc) : "") + "</p><h1>" + esc(tr(p.name)) + '</h1><p class="meta" style="margin-bottom:14px">' + esc(tr(p.region)) + "</p>" + grid +
       '<section class="card tsec"><h2>' + esc(T().pkAbout) + "</h2><p>" + esc(tr(br.about || p.about)) + "</p></section>" +
       (know ? '<section class="card tsec know"><h2>' + esc(T().pkKnow) + "</h2>" + know + "</section>" : "") +
