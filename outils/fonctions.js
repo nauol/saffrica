@@ -221,6 +221,8 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await verif("pages de parcs : aucune information perdue (chaque mot et chiffre d'origine est sur la page, fr + en)", async () => {
     const tok = (t) => (t.toLowerCase().replace(/[\u00a0\u202f]/g, " ").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || []);
     const notFound = (t) => /^Non trouvé|^Not found/.test(t);
+    /* mots de qualification remplacés par « ≈ » ou « + » dans les rectangles (« Over 400 » devient « 400+ ») */
+    const signe = new Set(["over", "more", "than", "about", "approximately", "roughly", "environ", "près"]);
     const perdu = [];
     const passe = async (l) => {
       for (const id of Object.keys(D.parkBriefs || {})) {
@@ -228,7 +230,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
         await go("#/"); await go("#/p/" + id);
         const vu = new Set(tok(await page.evaluate(() => document.body.innerText)));
         const origine = [p.about[l], p.bestTime[l]].concat(p.facts.filter((f) => !notFound(f.value[l])).map((f) => f.label[l] + " " + f.value[l]));
-        for (const t of origine) for (const w of tok(t)) if (!vu.has(w)) perdu.push(l + " " + id + " : « " + w + " »");
+        for (const t of origine) for (const w of tok(t)) if (!vu.has(w) && !signe.has(w)) perdu.push(l + " " + id + " : « " + w + " »");
       }
     };
     await passe("fr");
