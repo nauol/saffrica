@@ -200,8 +200,22 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await page.fill("#q", "lion"); await W();
     exige(await nb("#items > a.tile") >= 1 && await nb("#items > a.tile") < k.animals.length, "la recherche ne filtre pas");
     exige(await nb('a.obsbtn[href="#/obs/kruger"]') === 1, "lien vers la carte des observations absent");
-    exige(await page.$$eval(".card.park details .sources li", (l) => l.length) > 0, "sources du parc absentes");
+    exige(await page.$$eval(".card.park details .sources li, .srcfold details .sources li", (l) => l.length) > 0, "sources du parc absentes");
     exige(await nb(".legend li") === 5, "légende des statuts absente");
+  });
+  await verif("page parc (version courte) : rectangles, à propos, à savoir, statut discret", async () => {
+    for (const id of Object.keys(D.parkBriefs || {})) {
+      const p = D.parks.find((x) => x.id === id);
+      await go("#/p/" + id);
+      exige(await nb(".factgrid .fc") === 6, id + " : il faut 6 rectangles « En bref »");
+      exige(await nb(".tsec .krow") >= 1, id + " : rubrique « À savoir » absente");
+      exige(await nb("#items > a.tile .badge") === 0, id + " : les grosses pastilles de statut devraient avoir disparu");
+      exige(await nb("#items > a.tile .sdot") === p.animals.length, id + " : un point de couleur par animal attendu");
+      exige(await nb(".seenline strong") === 0, id + " : pas de gras dans la ligne « vus »");
+      exige(await nb(".card.park") === 0, id + " : l'ancienne carte du parc ne devrait plus être là");
+    }
+    await go("#/p/maasai-mara");
+    exige((await page.textContent(".factgrid")).includes("Non trouvé"), "Maasai Mara : « Non trouvé » attendu pour les mammifères");
   });
   await verif("fiche : bouton « vu » (marche, s'enregistre, s'annule)", async () => {
     await go("#/p/kruger/a/lion");
