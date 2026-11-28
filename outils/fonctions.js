@@ -206,6 +206,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await verif("page parc (version courte) : rectangles, à propos, à savoir, statut discret", async () => {
     for (const id of Object.keys(D.parkBriefs || {})) {
       const p = D.parks.find((x) => x.id === id);
+      await go("#/"); /* repartir d'une page neuve : la recherche de la vérification précédente masquerait des tuiles */
       await go("#/p/" + id);
       exige(await nb(".factgrid .fc") === 6, id + " : il faut 6 rectangles « En bref »");
       exige(await nb(".tsec .krow") >= 1, id + " : rubrique « À savoir » absente");
