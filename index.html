@@ -110,7 +110,7 @@ h3 { letter-spacing: -0.01em; }
   background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888a80' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px 50% / 20px no-repeat;
 }
 .search::placeholder { color: var(--muted); }
-input[type="date"].search, #obsCoord.search, #pseudoIn.search { padding-left: 14px; background-image: none; }
+input[type="date"].search, #obsCoord.search, #pseudoIn.search, #keyIn.search { padding-left: 14px; background-image: none; }
 .qcount { margin: -6px 0 10px; font-weight: 600; }
 
 /* --- accueil : raccourcis --- */
@@ -369,7 +369,7 @@ a.tile.seen::after { content: "✓"; position: absolute; top: 8px; left: 8px; wi
 .keybox .keyin { margin: 0; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: uppercase; }
 .keybox .keyin::placeholder { text-transform: none; letter-spacing: 0; }
 .keymsg { margin: 0; min-height: 1.2em; }
-p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); }
+p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px; }
 .obsbtn::before { content: ""; width: 20px; height: 20px; background: var(--purple); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .obslink { display: block; margin: 10px 0; font-weight: 700; }
 .obsmap { position: relative; z-index: 0; isolation: isolate; height: 60vh; min-height: 320px; border-radius: var(--radius); margin: 10px 0; background: var(--fill); overflow: hidden; }
@@ -1537,6 +1537,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
   }
   var ICON = {
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'
   };
@@ -1555,7 +1556,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       '<input class="search" id="q" type="search" placeholder="' + esc(T().searchAll) + '" autocomplete="off">' +
       '<div class="qa-row"><a class="qa main" id="idTile" href="#/id">' + ICON.cam + "<span>" + esc(T().idTitle) + "<small>" + esc(T().idSub) + "</small></span></a>" +
       (obsOn() ? '<a class="qa obs" href="#/obs">' + ICON.pin + "<span>" + esc(T().obsTitle) + "<small>" + esc(T().obsSub) + "</small></span></a>"
-        : '<a class="qa obs locked" href="#/cle">' + ICON.pin + "<span>🔒 " + esc(T().obsTitle) + "<small>" + esc(T().keyLock) + "</small></span></a>") +
+        : '<a class="qa obs locked" href="#/cle">' + ICON.lock + "<span>" + esc(T().obsTitle) + "<small>" + esc(T().keyLock) + "</small></span></a>") +
       '<a class="qa mine" href="#/mine">' + ICON.star + "<span>" + esc(T().mineTitle) + "<small>" + mc.n + " / " + mc.t + "</small></span></a></div>" +
       '<a class="pendlink" id="pendLink" href="#/verify" hidden></a>' +
       '<div id="res" hidden></div>' +

@@ -77,6 +77,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   const photo = async () => { await page.setInputFiles("#galInput", img); await page.waitForFunction(() => { const h = document.querySelector("#rec .recin h2"); return h && !/Analyse|Préparation|Analysing|Preparing/i.test(h.textContent); }, null, { timeout: 15000 }); await W(200); };
   const ok = [];
   async function verif(nom, fn) {
+    if (process.env.SAFF_SEUL && !nom.includes(process.env.SAFF_SEUL)) return;   /* SAFF_SEUL="clé" : ne lancer que ces vérifications */
     if (process.env.SAFF_TRACE) console.log("→ " + nom);
     try { await fn(); ok.push(nom); }
     catch (e) { pb(`fonctionnalité « ${nom} » : ${String(e.message || e).split("\n")[0]}`); }
@@ -637,16 +638,18 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   const sansCle = async (act) => {
     srv.act = act; srv.keyFails = 0;
     await page.evaluate((a) => { const c = JSON.parse(localStorage.getItem("saffrica-compte")); c.act = a; delete c.keyAsked; delete c.expSeen; localStorage.setItem("saffrica-compte", JSON.stringify(c)); }, act);
-    await page.goto(base + "#/"); await page.waitForSelector("#app *"); await W(1200);
+    await page.goto(base + "#/"); await page.reload(); await page.waitForSelector("#app *"); await W(1200);   /* reload : un simple changement de « # » ne recharge pas la page */
+    if (process.env.SAFF_TRACE) console.log("   compte :", await page.evaluate(() => localStorage.getItem("saffrica-compte")), "requêtes :", reqs.splice(0).join(" "));
   };
+  const reqs = []; page.on("request", (q) => { if (/saffrica-(compte|obs)/.test(q.url())) reqs.push(q.method() + " " + new URL(q.url()).pathname); });
   await verif("clé d'activation : sans clé, Observations verrouillé, pas de « Dernière observation », pas d'ajout", async () => {
     await sansCle({ active: false, expires_at: null });
-    exige(/Avez-vous une clé d’activation/.test(await txt("#rec h2")), "« Avez-vous une clé d’activation ? » n’est pas demandé : " + await page.evaluate(() => (document.getElementById("rec")||{}).outerHTML + " " + localStorage.getItem("saffrica-compte") + " " + location.hash));
+    exige(/Avez-vous une clé d’activation/.test(await txt("#rec h2")), "« Avez-vous une clé d’activation ? » n’est pas demandé");
     exige((await boutons()).join("|") === "Entrer ma clé|Plus tard", "boutons de la question : " + (await boutons()).join(" | "));
     await clicBouton("Plus tard");
     await page.reload(); await W(1200);
     exige(!(await page.$eval("#rec", (r) => !r.hidden).catch(() => false)), "la question de la clé revient à chaque ouverture");
-    exige(await nb('.qa.obs.locked[href="#/cle"]') === 1 && /🔒 Observations/.test(await txt(".qa.obs")) && /Entrez votre clé d’activation/.test(await txt(".qa.obs")), "tuile Observations pas verrouillée");
+    exige(await nb('.qa.obs.locked[href="#/cle"]') === 1 && await nb(".qa.obs svg rect") === 1 && /Entrez votre clé d’activation/.test(await txt(".qa.obs")), "tuile Observations pas verrouillée");
     for (const h of ["#/obs", "#/obs/c/za", "#/obs/kruger", "#/obs/none", "#/obs/kruger/a/lion"]) {
       await go(h); await W(300);
       exige(await nb("#keyIn") === 1 && await nb("#obsMap") === 0, h + " : la page devrait être verrouillée (saisie de la clé)");
@@ -654,7 +657,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await page.click("#menuBtn"); await W();
     const m = await txt("#menu");
     exige(/🔒 Observations : Entrez votre clé d’activation/.test(m) && /Clé d’activation/.test(m), "menu : Observations verrouillé ou « Clé d'activation » absent : " + m);
-    await page.click("#menuBtn"); await W();
+    await page.keyboard.press("Escape"); await W();
     await go("#/p/kruger/a/lion"); await W(600);
     exige(await nb("#lsBody") === 0 && !/Dernière observation/.test(await txt("#app")), "« Dernière observation » visible sans clé");
     await go("#/p/kruger"); await W(300);
@@ -697,13 +700,18 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await go("#/cle"); await W(300);
     exige(/Votre clé a expiré\./.test(await txt("#app")) && await nb("#keyIn") === 1, "page de la clé : expirée ou saisie absente");
     exige(await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("saffrica-compte") || "null"); return c && c.pseudo && JSON.parse(localStorage.getItem("saffrica-seen")).includes("lion"); }), "compte, pseudo ou animaux vus effacés à l'expiration");
-    /* une observation en attente n'est pas perdue quand la clé est expirée */
+    /* une observation en attente n'est pas envoyée ni perdue quand la clé est expirée ; elle part dès qu'une clé est valide */
+    const n0 = posts.length;
+    await page.evaluate(() => localStorage.setItem("saffrica-obsq", JSON.stringify([{ data: { id: "attente-0001", animal: "lion", lat: -24.99, lng: 31.59, ts: Date.now() - 3600e3, park: "kruger" } }])));
+    await page.reload(); await W(1200);
+    exige(posts.length === n0 && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 1 && !JSON.parse(localStorage.getItem("saffrica-obsq"))[0].bad), "sans clé, l'observation en attente est envoyée ou perdue");
     await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
+    exige(posts.some((p) => p.id === "attente-0001") && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 0), "avec une clé valide, l'observation en attente n'est pas envoyée");
   });
   await verif("clé d'activation : en anglais", async () => {
     srv.act = { active: false, expires_at: null };
     await page.evaluate(() => { localStorage.setItem("awf-lang", "en"); const c = JSON.parse(localStorage.getItem("saffrica-compte")); c.act = { active: false, expires_at: null }; c.keyAsked = 1; localStorage.setItem("saffrica-compte", JSON.stringify(c)); });
-    await page.goto(base + "#/cle"); await W(1000);
+    await page.goto(base + "#/cle"); await page.reload(); await W(1000);
     exige(/Activation key/.test(await txt("#app h1")) && /Activate/.test(await txt("#keyOk")), "page de la clé en anglais");
     await go("#/"); exige(/Enter your activation key/.test(await txt(".qa.obs")), "tuile verrouillée en anglais");
     await page.fill("#q", "").catch(() => {});
