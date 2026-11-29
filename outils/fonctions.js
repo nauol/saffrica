@@ -240,6 +240,26 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await go("#/"); await go("#/p/kruger");
     exige(await nb(".factgrid .scale") === 0 && (await page.textContent(".factgrid")).includes("148 espèces"), "Kruger : le vrai chiffre (148) doit rester, sans échelle");
   });
+  await verif("page publique « Confidentialité et conditions » : même texte que les conditions de l'appli", async () => {
+    const fs = require("fs"), path = require("path");
+    const root = path.join(__dirname, "..");
+    const app = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const a = app.indexOf("  var CGU = "), z = app.indexOf("  var FLAGS = ");
+    const conditions = new Function(app.slice(a, z).replace("var CGU =", "return"))();
+    const doc = fs.readFileSync(path.join(root, "confidentialite.html"), "utf8");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    for (const l of ["fr", "en"]) {
+      exige(doc.includes(esc(conditions[l].sum)), "confidentialite.html (" + l + ") : résumé différent des conditions de l'appli (régénérer la page)");
+      conditions[l].body.forEach((p, i) => {
+        const m = p.match(/^([^.]{2,40})\. (.*)$/s), reste = m ? m[2] : p;
+        exige(doc.includes(esc(reste)), "confidentialite.html (" + l + ") : le paragraphe " + (i + 1) + " diffère des conditions de l'appli (régénérer la page)");
+      });
+    }
+    /* la page est servie et lisible */
+    await page.goto(base + "confidentialite.html"); await W(300);
+    exige(await nb("section h2") === 2 && /Confidentialité et conditions/.test(await txt("#fr h2")), "la page confidentialite.html ne s'affiche pas");
+    await page.goto(base + "#/"); await W(500);
+  });
   await verif("pages de parcs : aucune information perdue (chaque mot et chiffre d'origine est sur la page, fr + en)", async () => {
     const tok = (t) => (t.toLowerCase().replace(/[\u00a0\u202f]/g, " ").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || []);
     const notFound = (t) => /^Non trouvé|^Not found/.test(t);
