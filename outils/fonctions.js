@@ -205,6 +205,25 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await page.fill("#pseudoIn", "Voya"); await page.click("#pseudoOk"); await W(800);
     exige(!(await existe("#pseudoBox")), "le pseudo n'a pas pu être saisi à nouveau");
   });
+  await verif("mode clair / sombre : soleil et lune à côté du nom dans « Mon compte », choix gardé", async () => {
+    const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.evaluate(() => localStorage.removeItem("saffrica-theme"));
+    await go("#/"); await go("#/compte"); await W(400);
+    exige(await nb("#themeBtn") === 1 && await page.$eval("#themeBtn", (b) => b.closest(".acchead") !== null && !!b.closest(".acchead").querySelector("h1")), "le bouton soleil / lune n'est pas à côté du nom");
+    await page.click("#themeBtn"); await W(250);
+    exige(await nb("#themeMenu button") === 2, "le menu soleil / lune doit proposer 2 choix");
+    await page.click('#themeMenu [data-t="dark"]'); await W(300);
+    exige(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "dark" && await fond() === "rgb(15, 17, 13)", "le mode sombre ne s'applique pas : " + await fond());
+    exige(await nb("#themeMenu") === 0, "le menu reste ouvert après le choix");
+    await page.reload(); await W(800); await go("#/compte"); await W(300);
+    exige(await fond() === "rgb(15, 17, 13)", "le mode sombre n'est pas gardé après rechargement");
+    await page.click("#themeBtn"); await W(250); await page.click('#themeMenu [data-t="light"]'); await W(300);
+    exige(await fond() === "rgb(242, 242, 240)", "le mode clair ne s'applique pas : " + await fond());
+    await page.click("#themeBtn"); await W(250); await page.keyboard.press("Escape"); await W(200);
+    exige(await nb("#themeMenu") === 0, "Échap ne ferme pas le menu soleil / lune");
+    await page.evaluate(() => localStorage.removeItem("saffrica-theme")); await page.reload(); await W(800);
+    exige(await page.evaluate(() => !document.documentElement.hasAttribute("data-theme")), "sans choix, l'appli doit suivre le réglage du téléphone");
+  });
   await verif("écrans sans textes d'explication (ils sont dans les conditions)", async () => {
     for (const h of ["#/", "#/id/c/za", "#/obs/c/za", "#/obs/kruger", "#/p/kruger/a/lion"]) {
       await go(h); await W(300);

@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.2.2",
+    version: "4.3.0",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Light or dark mode", fr: "Mode clair ou sombre" },
+      text: { en: "In “My account”, next to your name, a sun and moon button lets you choose light or dark mode. Without a choice, Saffrica follows your phone.", fr: "Dans « Mon compte », à côté de votre nom, un bouton soleil et lune permet de choisir le mode clair ou sombre. Sans choix, Saffrica suit votre téléphone." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "A clearer home page", fr: "Un accueil plus clair" },

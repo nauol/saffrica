@@ -6,6 +6,7 @@
 <title>Saffrica</title>
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F110D" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("saffrica-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="icon" href="icone.png" type="image/png">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,8 +23,9 @@
   --st-lc: #3a8a4a; --st-nt: #8aa62a; --st-vu: #d49a1a; --st-en: #d2631f; --st-cr: #b3261e;
   color-scheme: light;
 }
+/* mode sombre : suit le téléphone, sauf si l'utilisateur a choisi clair ou sombre (data-theme sur <html>) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
     --brand: #2F6B3B; --brand-ink: #7CC48A; --brand-soft: #1E3322; --on-brand: #FFFFFF;
     --accent: #7CC48A; --purple: #C9ADF5; --orange: #F0A35E;
@@ -31,6 +33,14 @@
     --shadow: 0 1px 2px rgba(0,0,0,.4);
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+    --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
+    --brand: #2F6B3B; --brand-ink: #7CC48A; --brand-soft: #1E3322; --on-brand: #FFFFFF;
+    --accent: #7CC48A; --purple: #C9ADF5; --orange: #F0A35E;
+    --warn-bg: #33290F; --warn-ink: #F3DFA8;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -61,6 +71,13 @@ button { font: inherit; }
 .langmenu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; padding: 11px 12px; border-radius: 11px; cursor: pointer; text-align: left; }
 .langmenu button:hover, .langmenu button:focus-visible { background: var(--bg); outline: none; }
 .langmenu .tick { margin-left: auto; color: var(--brand-ink); font-weight: 800; }
+/* sélecteur soleil / lune dans « Mon compte » */
+.acchead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.acchead h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.themewrap { position: relative; flex: none; }
+.themewrap .lang-btn svg.ico { width: 20px; height: 20px; }
+.langmenu.thememenu { right: 0; left: auto; top: calc(100% + 6px); min-width: 170px; }
+.langmenu.thememenu svg { width: 20px; height: 20px; flex: none; }
 .flag { border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); flex: none; }
 .brand { flex: 1; text-align: center; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 1.08rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .brand::before { content: ""; width: 28px; height: 28px; border-radius: 8px; background: #2e4a2a url(icone-192.png) center / cover no-repeat; }
@@ -199,9 +216,11 @@ dl.facts.stack dt { font-weight: 600; }
 .chip.unofficial { background: #FCE9D6; color: #9A4A0E; }
 .chip.none { background: #F8E1DF; color: #9B231B; }
 @media (prefers-color-scheme: dark) {
-  .chip.scientific { background: #1D2C3D; color: #9CC3EE; } .chip.estimate { background: #2A2D1E; color: #CDD39A; }
-  .chip.unofficial { background: #3A2614; color: #F4B57E; } .chip.none { background: #3A1A17; color: #F2A39C; }
+  :root:not([data-theme="light"]) .chip.scientific { background: #1D2C3D; color: #9CC3EE; } :root:not([data-theme="light"]) .chip.estimate { background: #2A2D1E; color: #CDD39A; }
+  :root:not([data-theme="light"]) .chip.unofficial { background: #3A2614; color: #F4B57E; } :root:not([data-theme="light"]) .chip.none { background: #3A1A17; color: #F2A39C; }
 }
+  :root[data-theme="dark"] .chip.scientific { background: #1D2C3D; color: #9CC3EE; } :root[data-theme="dark"] .chip.estimate { background: #2A2D1E; color: #CDD39A; }
+:root[data-theme="dark"] .chip.unofficial { background: #3A2614; color: #F4B57E; } :root[data-theme="dark"] .chip.none { background: #3A1A17; color: #F2A39C; }
 .chip.LC, .chip.NT, .chip.VU, .chip.EN, .chip.CR, .chip.VAR, .chip.NE { color: #fff; }
 .chip.LC { background: var(--st-lc); } .chip.NT { background: var(--st-nt); } .chip.VU { background: var(--st-vu); }
 .chip.EN { background: var(--st-en); } .chip.CR { background: var(--st-cr); } .chip.VAR, .chip.NE { background: #6b7280; }
@@ -476,7 +495,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       whatsNew: "What’s new",
       back: "Back", backPhoto: "Back to the photo", langLbl: "Language",
       accTitle: "Create your account", accLead: "Sign in with Google to keep your animals and your sightings, even if you change phones.", accPrivacy: "Your name and email are never shown to other users.", accLoading: "Connecting…", accOffline: "You need a connection to sign in. Try again when you are online.", accGisErr: "Google sign-in could not be loaded. Check your connection and try again.", accLoginErr: "Sign-in failed. Please try again.",
-      accMenu: "My account", pseudoTitle: "Choose your nickname", pseudoLead: "It is kept in your account. It is never shown to other users.", pseudoPh: "Nickname", pseudoLbl: "Nickname", pseudoChange: "Change", pseudoOk: "Continue", pseudoBad: "3 to 20 characters, no special symbols.", pseudoErr: "The nickname could not be saved. Please try again.", accMyObs: "My sightings", accNoObs: "No sighting yet. Identify an animal by photo, then tap “Note the sighting”.", accWaiting: "{n} not yet saved to your account (will be sent when you are online).", accLogout: "Sign out", accDelete: "Delete my account",
+      accMenu: "My account", themeLbl: "Appearance", themeLight: "Light", themeDark: "Dark", pseudoTitle: "Choose your nickname", pseudoLead: "It is kept in your account. It is never shown to other users.", pseudoPh: "Nickname", pseudoLbl: "Nickname", pseudoChange: "Change", pseudoOk: "Continue", pseudoBad: "3 to 20 characters, no special symbols.", pseudoErr: "The nickname could not be saved. Please try again.", accMyObs: "My sightings", accNoObs: "No sighting yet. Identify an animal by photo, then tap “Note the sighting”.", accWaiting: "{n} not yet saved to your account (will be sent when you are online).", accLogout: "Sign out", accDelete: "Delete my account",
       accDelTitle: "Delete your account?", accDelText: "Your account, your seen animals and all your sightings (also on the shared map) will be erased for good. This cannot be undone.", accDelOk: "Delete for good", accDeleting: "Deleting…", accDeleted: "Account deleted", accDeletedText: "All your data has been erased.", accDelErr: "The account could not be deleted. Please try again.",
       checked: "Data last checked",
       next: "Next update planned",
@@ -616,7 +635,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       whatsNew: "Nouveautés",
       back: "Retour", backPhoto: "Retour à la photo", langLbl: "Langue",
       accTitle: "Créez votre compte", accLead: "Connectez-vous avec Google pour garder vos animaux et vos observations, même si vous changez de téléphone.", accPrivacy: "Votre nom et votre adresse ne sont jamais montrés aux autres utilisateurs.", accLoading: "Connexion…", accOffline: "Il faut du réseau pour vous connecter. Réessayez quand vous êtes en ligne.", accGisErr: "La connexion Google n’a pas pu se charger. Vérifiez votre réseau et réessayez.", accLoginErr: "La connexion a échoué. Réessayez.",
-      accMenu: "Mon compte", pseudoTitle: "Choisissez votre pseudo", pseudoLead: "Il est gardé dans votre compte. Il n’est jamais montré aux autres utilisateurs.", pseudoPh: "Pseudo", pseudoLbl: "Pseudo", pseudoChange: "Changer", pseudoOk: "Continuer", pseudoBad: "3 à 20 caractères, sans symboles spéciaux.", pseudoErr: "Le pseudo n’a pas pu être enregistré. Réessayez.", accMyObs: "Mes observations", accNoObs: "Aucune observation pour l’instant. Identifiez un animal par photo, puis touchez « Noter l’observation ».", accWaiting: "{n} pas encore enregistrée(s) sur votre compte (envoi dès que vous aurez du réseau).", accLogout: "Se déconnecter", accDelete: "Supprimer mon compte",
+      accMenu: "Mon compte", themeLbl: "Apparence", themeLight: "Clair", themeDark: "Sombre", pseudoTitle: "Choisissez votre pseudo", pseudoLead: "Il est gardé dans votre compte. Il n’est jamais montré aux autres utilisateurs.", pseudoPh: "Pseudo", pseudoLbl: "Pseudo", pseudoChange: "Changer", pseudoOk: "Continuer", pseudoBad: "3 à 20 caractères, sans symboles spéciaux.", pseudoErr: "Le pseudo n’a pas pu être enregistré. Réessayez.", accMyObs: "Mes observations", accNoObs: "Aucune observation pour l’instant. Identifiez un animal par photo, puis touchez « Noter l’observation ».", accWaiting: "{n} pas encore enregistrée(s) sur votre compte (envoi dès que vous aurez du réseau).", accLogout: "Se déconnecter", accDelete: "Supprimer mon compte",
       accDelTitle: "Supprimer votre compte ?", accDelText: "Votre compte, vos animaux vus et toutes vos observations (aussi sur la carte partagée) seront effacés pour de bon. Impossible de revenir en arrière.", accDelOk: "Supprimer définitivement", accDeleting: "Suppression…", accDeleted: "Compte supprimé", accDeletedText: "Toutes vos données ont été effacées.", accDelErr: "Le compte n’a pas pu être supprimé. Réessayez.",
       checked: "Dernière vérification des données",
       next: "Prochaine mise à jour prévue",
@@ -2194,6 +2213,38 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var c = document.getElementById("pseudoCancel"); if (c) c.onclick = function () { el.remove(); };
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
   }
+  /* mode clair / sombre : choisi dans « Mon compte », gardé sur le téléphone ; sans choix, on suit le réglage du téléphone */
+  var THEME_KEY = "saffrica-theme";
+  var ICON_SUN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var ICON_MOON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var CARET = '<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function themeStored() { try { var t = localStorage.getItem(THEME_KEY); return t === "dark" || t === "light" ? t : null; } catch (e) { return null; } }
+  function themeNow() { return themeStored() || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+  function themeApply() {
+    var t = themeStored(), r = document.documentElement;
+    if (t) r.setAttribute("data-theme", t); else r.removeAttribute("data-theme");
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
+      if (!m.getAttribute("data-orig")) m.setAttribute("data-orig", m.getAttribute("content"));
+      m.setAttribute("content", t ? (t === "dark" ? "#0F110D" : "#F2F2F0") : m.getAttribute("data-orig"));
+    });
+  }
+  function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeApply(); }
+  function themeBtnHtml() { return (themeNow() === "dark" ? ICON_MOON : ICON_SUN) + CARET; }
+  function themeMenuClose() { var m = document.getElementById("themeMenu"); if (m) m.remove(); var b = document.getElementById("themeBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+  function themeMenuOpen() {
+    themeMenuClose();
+    var b = document.getElementById("themeBtn"); if (!b) return;
+    var cur = themeNow(), m = document.createElement("div"); m.id = "themeMenu"; m.className = "langmenu thememenu"; m.setAttribute("role", "menu");
+    m.innerHTML = [["light", ICON_SUN, T().themeLight], ["dark", ICON_MOON, T().themeDark]].map(function (o) {
+      return '<button type="button" role="menuitemradio" aria-checked="' + (o[0] === cur) + '" data-t="' + o[0] + '">' + o[1] + "<span>" + esc(o[2]) + "</span>" + (o[0] === cur ? '<span class="tick">✓</span>' : "") + "</button>";
+    }).join("");
+    b.parentNode.appendChild(m); b.setAttribute("aria-expanded", "true");
+    Array.prototype.forEach.call(m.querySelectorAll("button"), function (x) { x.onclick = function (ev) { ev.stopPropagation(); setTheme(x.getAttribute("data-t")); b.innerHTML = themeBtnHtml(); themeMenuClose(); b.focus(); }; });
+    var first = m.querySelector('[aria-checked="true"]'); if (first) first.focus();
+  }
+  document.addEventListener("click", function (ev) { var m = document.getElementById("themeMenu"); if (m && !m.contains(ev.target)) themeMenuClose(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && document.getElementById("themeMenu")) { themeMenuClose(); var b = document.getElementById("themeBtn"); if (b) b.focus(); } });
+  themeApply();
   function viewAccount() {
     var a = acct();
     if (!ACC_ON || !a) return viewCountries();
@@ -2203,7 +2254,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       return '<li><a class="row myobs" href="#/a/' + esc(o.animal) + '"><span><strong>' + esc(an ? tr(an.name) : o.animal) + "</strong><small class=\"meta\">" +
         esc(obsDate(o.ts)) + " · " + esc(pk ? tr(pk.name) : T().obsNone) + '</small></span><span class="chev">›</span></a></li>';
     }).join("");
-    var html = '<p class="eyebrow">' + esc(T().accMenu) + "</p><h1>" + esc(a.name || a.email) + '</h1><p class="lead">' + esc(a.email) + "</p>" +
+    var html = '<p class="eyebrow">' + esc(T().accMenu) + '</p><div class="acchead"><h1>' + esc(a.name || a.email) + '</h1><div class="themewrap"><button type="button" id="themeBtn" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(T().themeLbl) + '">' + themeBtnHtml() + '</button></div></div><p class="lead">' + esc(a.email) + "</p>" +
       '<p class="meta">' + esc(T().pseudoLbl) + " : " + esc(a.pseudo || "") + ' · <a href="#" id="accPseudo">' + esc(T().pseudoChange) + "</a></p>" +
       '<section class="card"><h2>' + esc(T().accMyObs) + " (" + mine.length + ")</h2>" +
       (mine.length ? '<ul class="list">' + rows + "</ul>" : '<p class="meta">' + esc(T().accNoObs) + "</p>") +
@@ -2211,6 +2262,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       '<div class="accbtns"><button type="button" class="rbtn" id="accLogout">' + esc(T().accLogout) + '</button><button type="button" class="rbtn danger" id="accDelete">' + esc(T().accDelete) + "</button></div>";
     return { html: html, after: function () {
       document.getElementById("accLogout").onclick = acctLogout;
+      document.getElementById("themeBtn").onclick = function (ev) { ev.stopPropagation(); if (document.getElementById("themeMenu")) themeMenuClose(); else themeMenuOpen(); };
       document.getElementById("accPseudo").onclick = function (e) { e.preventDefault(); showPseudo(true); };
       document.getElementById("accDelete").onclick = acctDelete;
     } };
