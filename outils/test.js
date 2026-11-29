@@ -243,12 +243,12 @@ async function navigateur() {
   await ctx.route("**/*saffrica-relais*/**", (r) => r.fulfill({ json: { ok: true, test: true } }));
   await ctx.route("**/nominatim.openstreetmap.org/**", (r) => r.fulfill({ json: { address: { country: "South Africa" } } }));
   await ctx.route("**/tile.openstreetmap.org/**", (r) => r.abort());
-  await ctx.route("**/*saffrica-compte*/**", (r) => r.fulfill({ json: { ok: true, token: "a".repeat(64), email: "test@example.com", name: "Test", pseudo: "Testeur", seen: [], obs: [] } }));
+  await ctx.route("**/*saffrica-compte*/**", (r) => r.fulfill({ json: { ok: true, token: "a".repeat(64), email: "test@example.com", name: "Test", pseudo: "Testeur", seen: [], obs: [], activation: { active: true, expires_at: Date.now() + 150 * 864e5 } } }));
   // Compte : activé avec un identifiant de test, et un compte déjà connecté (l'écran de connexion est testé dans fonctions.js)
   await ctx.addInitScript(() => { try {
     window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
     localStorage.setItem("saffrica-cgu", "4");
-    localStorage.setItem("saffrica-compte", JSON.stringify({ token: "a".repeat(64), email: "test@example.com", name: "Test", pseudo: "Testeur" }));
+    localStorage.setItem("saffrica-compte", JSON.stringify({ token: "a".repeat(64), email: "test@example.com", name: "Test", pseudo: "Testeur", act: { active: true, expires_at: Date.now() + 150 * 864e5 } }));
   } catch (e) {} });
 
   const page = await ctx.newPage();
@@ -257,7 +257,7 @@ async function navigateur() {
   page.on("pageerror", (e) => erreurs.push(`${ici} : ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(`${ici} : console : ${m.text()}`); });
 
-  const routes = ["#/", "#/mine", "#/news", "#/verify", "#/obs"];
+  const routes = ["#/", "#/mine", "#/news", "#/verify", "#/obs", "#/cle"];
   for (const c of D.countries) if (parcs.some((p) => p.country === c.id)) routes.push("#/c/" + c.id, "#/obs/c/" + c.id);
   for (const p of parcs) routes.push("#/p/" + p.id);
   for (const aid of ids(animaux)) routes.push("#/a/" + aid);

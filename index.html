@@ -125,6 +125,8 @@ input[type="date"].search, #obsCoord.search, #pseudoIn.search { padding-left: 14
 .qa.main { background: var(--brand); color: var(--on-brand); }
 .qa.main small { color: rgba(255,255,255,.78); }
 .qa.obs svg { color: var(--purple); }
+.qa.locked svg { color: var(--muted); }
+.qa.locked small { color: var(--muted); }
 .qa.mine svg { color: var(--orange); }
 .camhint { margin: 2px 2px 8px; font-size: .78rem; line-height: 1.4; }
 
@@ -362,6 +364,12 @@ a.tile.seen::after { content: "✓"; position: absolute; top: 8px; left: 8px; wi
 .camBtn input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .parklink { margin: 0 0 12px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
 .obsbtn { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 13px 10px; margin: 0 0 16px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); font-weight: 650; color: var(--ink); text-decoration: none; }
+.obsbtn.locked { color: var(--muted); }
+.keybox { display: grid; gap: 10px; padding: 16px; }
+.keybox .keyin { margin: 0; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: uppercase; }
+.keybox .keyin::placeholder { text-transform: none; letter-spacing: 0; }
+.keymsg { margin: 0; min-height: 1.2em; }
+p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); }
 .obsbtn::before { content: ""; width: 20px; height: 20px; background: var(--purple); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .obslink { display: block; margin: 10px 0; font-weight: 700; }
 .obsmap { position: relative; z-index: 0; isolation: isolate; height: 60vh; min-height: 320px; border-radius: var(--radius); margin: 10px 0; background: var(--fill); overflow: hidden; }
@@ -495,6 +503,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       whatsNew: "What’s new",
       back: "Back", backPhoto: "Back to the photo", langLbl: "Language",
       accTitle: "Create your account", accLead: "Sign in with Google to keep your animals and your sightings, even if you change phones.", accPrivacy: "Your name and email are never shown to other users.", accLoading: "Connecting…", accOffline: "You need a connection to sign in. Try again when you are online.", accGisErr: "Google sign-in could not be loaded. Check your connection and try again.", accLoginErr: "Sign-in failed. Please try again.",
+      keyMenu: "Activation key", keyLock: "Enter your activation key", keyAsk: "Do you have an activation key?", keyAskYes: "Enter my key", keyAskLater: "Later", keyOk: "Activate", keyDone: "Key activated. Valid until {d}.", keyActive: "Your key is active until {d}.", keyBad: "This key is not valid.", keyUsed: "This key is already used by another account.", keyWait: "Too many attempts. Try again in 1 minute.", keyExpired: "Your key has expired.", keyLogin: "Sign in with Google first.", keyErr: "The key could not be checked. Please try again.",
       accMenu: "My account", themeLbl: "Appearance", themeLight: "Light", themeDark: "Dark", pseudoTitle: "Choose your nickname", pseudoLead: "It is kept in your account. It is never shown to other users.", pseudoPh: "Nickname", pseudoLbl: "Nickname", pseudoChange: "Change", pseudoOk: "Continue", pseudoBad: "3 to 20 characters, no special symbols.", pseudoErr: "The nickname could not be saved. Please try again.", accMyObs: "My sightings", accNoObs: "No sighting yet. Identify an animal by photo, then tap “Note the sighting”.", accWaiting: "{n} not yet saved to your account (will be sent when you are online).", accLogout: "Sign out", accDelete: "Delete my account",
       accDelTitle: "Delete your account?", accDelText: "Your account, your seen animals and all your sightings (also on the shared map) will be erased for good. This cannot be undone.", accDelOk: "Delete for good", accDeleting: "Deleting…", accDeleted: "Account deleted", accDeletedText: "All your data has been erased.", accDelErr: "The account could not be deleted. Please try again.",
       checked: "Data last checked",
@@ -635,6 +644,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       whatsNew: "Nouveautés",
       back: "Retour", backPhoto: "Retour à la photo", langLbl: "Langue",
       accTitle: "Créez votre compte", accLead: "Connectez-vous avec Google pour garder vos animaux et vos observations, même si vous changez de téléphone.", accPrivacy: "Votre nom et votre adresse ne sont jamais montrés aux autres utilisateurs.", accLoading: "Connexion…", accOffline: "Il faut du réseau pour vous connecter. Réessayez quand vous êtes en ligne.", accGisErr: "La connexion Google n’a pas pu se charger. Vérifiez votre réseau et réessayez.", accLoginErr: "La connexion a échoué. Réessayez.",
+      keyMenu: "Clé d’activation", keyLock: "Entrez votre clé d’activation", keyAsk: "Avez-vous une clé d’activation ?", keyAskYes: "Entrer ma clé", keyAskLater: "Plus tard", keyOk: "Activer", keyDone: "Clé activée. Valable jusqu’au {d}.", keyActive: "Votre clé est active jusqu’au {d}.", keyBad: "Cette clé n’est pas valable.", keyUsed: "Cette clé est déjà utilisée par un autre compte.", keyWait: "Trop d’essais. Réessayez dans 1 minute.", keyExpired: "Votre clé a expiré.", keyLogin: "Connectez-vous d’abord avec Google.", keyErr: "La clé n’a pas pu être vérifiée. Réessayez.",
       accMenu: "Mon compte", themeLbl: "Apparence", themeLight: "Clair", themeDark: "Sombre", pseudoTitle: "Choisissez votre pseudo", pseudoLead: "Il est gardé dans votre compte. Il n’est jamais montré aux autres utilisateurs.", pseudoPh: "Pseudo", pseudoLbl: "Pseudo", pseudoChange: "Changer", pseudoOk: "Continuer", pseudoBad: "3 à 20 caractères, sans symboles spéciaux.", pseudoErr: "Le pseudo n’a pas pu être enregistré. Réessayez.", accMyObs: "Mes observations", accNoObs: "Aucune observation pour l’instant. Identifiez un animal par photo, puis touchez « Noter l’observation ».", accWaiting: "{n} pas encore enregistrée(s) sur votre compte (envoi dès que vous aurez du réseau).", accLogout: "Se déconnecter", accDelete: "Supprimer mon compte",
       accDelTitle: "Supprimer votre compte ?", accDelText: "Votre compte, vos animaux vus et toutes vos observations (aussi sur la carte partagée) seront effacés pour de bon. Impossible de revenir en arrière.", accDelOk: "Supprimer définitivement", accDeleting: "Suppression…", accDeleted: "Compte supprimé", accDeletedText: "Toutes vos données ont été effacées.", accDelErr: "Le compte n’a pas pu être supprimé. Réessayez.",
       checked: "Dernière vérification des données",
@@ -1194,6 +1204,8 @@ body.is-fiche .footer { padding-bottom: 100px; }
       return aiAsk(file).then(function (res) {
         REC.lastAi = res;
         var opts = { ctx: ctx, onFiche: function (id) { REC.ficheHash = "#/a/" + id; REC.ficheBack = REC.showResult; location.hash = REC.ficheHash; }, save: saveBtn(file, shot), obs: function (id) { obsStart(id, shot); } };
+        /* sans clé d'activation : pas d'ajout d'observation ; à la place, un bouton verrouillé vers la page de la clé */
+        if (!obsOn()) { opts.obs = null; var rk = res && res.result && res.result.kind; if (rk && rk !== "other" && rk !== "none") opts.extra = [{ label: keyLockLabel(), fn: function () { recHide(); location.hash = "#/cle"; } }]; }
         REC.showResult = function () { aiShow(res, shot, opts); };   /* pour la flèche retour des écrans suivants */
         aiShow(res, shot, opts);
       }, function () { failScreen(file, shot, false); });
@@ -1335,7 +1347,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
         "Chiffres et cartes. Les chiffres sont des estimations, pas des comptages exacts, et chacun indique sa source et sa date. Les descriptions (alimentation, taille, durée de vie, comportement, sécurité) sont des connaissances générales de référence. Respectez toujours les règles du parc et les conseils des rangers. Les cartes utilisent les données © contributeurs OpenStreetMap.",
         "Compte. Pour utiliser Saffrica, vous vous connectez avec votre compte Google. Saffrica reçoit seulement votre adresse e-mail, votre nom et un identifiant Google. Il les garde (hébergés chez Cloudflare) avec la liste de vos animaux vus et une copie de vos observations, pour que vous les retrouviez sur un autre téléphone. Vous choisissez aussi un pseudo, gardé dans votre compte. Votre nom, votre adresse et votre pseudo ne sont jamais montrés aux autres utilisateurs : sur la carte, les observations restent anonymes, et vous seul retrouvez les vôtres depuis votre compte. Vous pouvez supprimer votre compte à tout moment (menu ☰ → Mon compte) : votre compte, vos animaux vus et vos observations sont alors effacés.",
         "Vos photos. Quand vous avez du réseau, la photo est réduite puis envoyée à un petit service intermédiaire (hébergé chez Cloudflare), qui la transmet à l’intelligence artificielle Gemini de Google. Saffrica n’enregistre pas vos photos. Google applique ses propres règles de confidentialité : avec l’offre gratuite utilisée par Saffrica, Google peut utiliser le contenu envoyé pour améliorer ses produits. N’envoyez donc pas de photos de personnes ni d’éléments privés.",
-        "Observations. Si vous choisissez de noter où vous avez vu un animal, l’animal, la position, la date et le parc sont envoyés à un service en ligne (hébergé chez Cloudflare) et sont visibles par tous les utilisateurs, sur la carte du parc. Aucune photo, aucun nom, aucun identifiant n’est envoyé. La localisation de votre téléphone n’est demandée que lorsque vous choisissez de noter une observation.",
+        "Observations. Voir la carte des observations et en ajouter demande une clé d’activation. Une clé ne sert qu’à un seul compte et dure 6 mois à partir de son activation ; ensuite, le reste de l’appli continue de marcher et rien n’est effacé. Saffrica garde dans votre compte la date d’activation de votre clé. Si vous choisissez de noter où vous avez vu un animal, l’animal, la position, la date et le parc sont envoyés à un service en ligne (hébergé chez Cloudflare) et sont visibles par les utilisateurs qui ont une clé d’activation, sur la carte du parc. Aucune photo, aucun nom, aucun identifiant n’est envoyé. La localisation de votre téléphone n’est demandée que lorsque vous choisissez de noter une observation.",
         "Sans réseau. L’identification par photo demande du réseau. Sans réseau, aucune photo n’est envoyée : vous pouvez la garder dans la liste « À vérifier » et la faire vérifier plus tard, quand vous aurez du réseau. Les fiches, les parcs et la recherche fonctionnent sans réseau.",
         "Sur votre appareil. Saffrica garde sur votre téléphone la liste des animaux que vous avez vus et, si vous le demandez (bouton « Garder pour vérifier plus tard »), les photos de la liste « À vérifier ». Rien de cela n’est envoyé à Saffrica. Vous pouvez tout effacer en supprimant les données du site dans votre navigateur.",
         "Limites. L’intelligence artificielle peut se tromper, surtout entre animaux qui se ressemblent. Vérifiez avant de vous fier à une identification, et ne vous approchez jamais d’un animal sauvage pour le photographier.",
@@ -1350,7 +1362,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
         "Figures and maps. Figures are estimates, not exact counts, and each one shows its source and date. Descriptions (diet, size, lifespan, behaviour, safety) are general reference knowledge. Always follow park rules and rangers’ advice. Maps use data © OpenStreetMap contributors.",
         "Account. To use Saffrica, you sign in with your Google account. Saffrica only receives your email address, your name and a Google identifier. It keeps them (hosted by Cloudflare) with the list of animals you have seen and a copy of your sightings, so you can find them on another phone. You also choose a nickname, kept in your account. Your name, address and nickname are never shown to other users: on the map, sightings stay anonymous, and only you can find yours from your account. You can delete your account at any time (menu ☰ → My account): your account, your seen animals and your sightings are then erased.",
         "Your photos. When you have a connection, the photo is shrunk and sent to a small intermediary service (hosted by Cloudflare), which passes it to Google’s Gemini artificial intelligence. Saffrica does not store your photos. Google applies its own privacy rules: with the free offer used by Saffrica, Google may use the content sent to improve its products. So do not send photos of people or private things.",
-        "Observations. If you choose to note where you saw an animal, the animal, the position, the date and the park are sent to an online service (hosted by Cloudflare) and are visible to all users on the park map. No photo, no name and no identifier is sent. Your phone’s location is only requested when you choose to note an observation.",
+        "Observations. Seeing the map of sightings and adding to it requires an activation key. A key works for one account only and lasts 6 months from its activation; after that, the rest of the app keeps working and nothing is erased. Saffrica keeps the activation date of your key in your account. If you choose to note where you saw an animal, the animal, the position, the date and the park are sent to an online service (hosted by Cloudflare) and are visible to users who have an activation key, on the park map. No photo, no name and no identifier is sent. Your phone’s location is only requested when you choose to note an observation.",
         "Without a connection. Identifying a photo needs a connection. Without one, no photo is sent: you can keep it in the “To check” list and have it checked later, when you have a connection. The animal pages, the parks and the search work without a connection.",
         "On your device. Saffrica keeps on your phone the list of animals you have seen and, if you ask (“Keep to check later” button), the photos of the “To check” list. None of this is sent to Saffrica. You can erase everything by deleting the site’s data in your browser.",
         "Limits. Artificial intelligence can be wrong, especially between look-alike animals. Check before relying on an identification, and never approach a wild animal to photograph it.",
@@ -1542,7 +1554,8 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var html = '<p class="eyebrow">' + esc(T().homeEyebrow) + "</p><h1 class=\"htitle\">" + esc(T().homeTitle) + "</h1>" +
       '<input class="search" id="q" type="search" placeholder="' + esc(T().searchAll) + '" autocomplete="off">' +
       '<div class="qa-row"><a class="qa main" id="idTile" href="#/id">' + ICON.cam + "<span>" + esc(T().idTitle) + "<small>" + esc(T().idSub) + "</small></span></a>" +
-      '<a class="qa obs" href="#/obs">' + ICON.pin + "<span>" + esc(T().obsTitle) + "<small>" + esc(T().obsSub) + "</small></span></a>" +
+      (obsOn() ? '<a class="qa obs" href="#/obs">' + ICON.pin + "<span>" + esc(T().obsTitle) + "<small>" + esc(T().obsSub) + "</small></span></a>"
+        : '<a class="qa obs locked" href="#/cle">' + ICON.pin + "<span>🔒 " + esc(T().obsTitle) + "<small>" + esc(T().keyLock) + "</small></span></a>") +
       '<a class="qa mine" href="#/mine">' + ICON.star + "<span>" + esc(T().mineTitle) + "<small>" + mc.n + " / " + mc.t + "</small></span></a></div>" +
       '<a class="pendlink" id="pendLink" href="#/verify" hidden></a>' +
       '<div id="res" hidden></div>' +
@@ -1678,7 +1691,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     return '<p class="eyebrow">' + esc(pc ? countryName(pc) : "") + "</p><h1>" + esc(tr(p.name)) + '</h1><p class="meta" style="margin-bottom:14px">' + esc(tr(p.region)) + "</p>" + grid +
       '<section class="card tsec"><h2>' + esc(T().pkAbout) + "</h2><p>" + esc(tr(br.about || p.about)) + "</p></section>" +
       (know ? '<section class="card tsec know"><h2>' + esc(T().pkKnow) + "</h2>" + know + "</section>" : "") +
-      '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>";
+      (obsOn() ? '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>" : '<a class="obsbtn locked" href="#/cle">' + esc(keyLockLabel()) + "</a>");
   }
   function viewPark(id) {
     var p = findPark(id);
@@ -1702,7 +1715,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       '<dl class="facts stack">' + facts + "</dl>" +
       '<p class="note"><strong>' + esc(T().bestTime) + ":</strong> " + esc(tr(p.bestTime)) + "</p>" +
       "<details><summary>" + esc(T().sources) + "</summary>" + sourceList(p.sources) + "</details></div>" +
-      '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>";
+      (obsOn() ? '<a class="obsbtn" href="#/obs/' + p.id + '">' + esc(T().obsPark) + "</a>" : '<a class="obsbtn locked" href="#/cle">' + esc(keyLockLabel()) + "</a>");
     if (br) top = parkBriefTop(p, pc, br);
     var html = top +
       "<h2 style=\"font-size:1.4rem;margin-top:22px\">" + esc(T().pickAnimal) + '</h2><p class="lead">' + esc(T().pickAnimalLead) + "</p>" +
@@ -1776,10 +1789,11 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var key = "saffrica-ls-" + aid, cached = null;
     try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
     function none(msg) { var el = document.getElementById("lsBody"); if (el) el.innerHTML = '<span class="k">' + esc(T().lsTitle) + '</span><span class="v nf">' + esc(T().lsNoneShort) + '</span><span class="x">' + esc(msg) + '</span><span class="lnk"><a class="obsbtn" href="#/obs">' + esc(T().obsTitle) + " ›</a></span>"; }
+    if (!obsOn()) return;   /* sans clé d'activation : pas de « Dernière observation » */
     if (cached) lsPaint(aid, cached);
     if (!window.fetch || !navigator.onLine) { if (!cached) none(T().lsOff); return; }
-    fetch(OBS_URL + "/?animal=" + encodeURIComponent(aid) + "&limit=1")
-      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+    fetch(OBS_URL + "/?animal=" + encodeURIComponent(aid) + "&limit=1", { headers: obsHeaders() })
+      .then(function (r) { if (r.status === 401 || r.status === 403) acctSoon(); if (!r.ok) throw new Error("http"); return r.json(); })
       .then(function (j) {
         var o = j && j.observations && j.observations[0];
         if (!o) { try { localStorage.removeItem(key); } catch (e) {} none(T().lsNone); return; }
@@ -1828,7 +1842,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
 
     var rg = (D.ranges && D.ranges[aid] && D.ranges[aid].src) || [];
     var allSrc = uniq(((pa && pa.src) || []).concat((pa && pa.extraSrc) || [], (pa && pa.growthSrc) || [], (pa && pa.spotSrc) || [], a.global.src || [], a.statusSrc || [], rg, (a.types || []).reduce(function (x, t) { return x.concat(t.src || []); }, [])));
-    html += '<div class="factgrid lastobs"><div class="fc w" id="lsBody"><span class="k">' + esc(T().lsTitle) + '</span><span class="x">' + esc(T().lsLoad) + "</span></div></div>"; /* juste avant les sources, avec le lieu */
+    if (obsOn()) html += '<div class="factgrid lastobs"><div class="fc w" id="lsBody"><span class="k">' + esc(T().lsTitle) + '</span><span class="x">' + esc(T().lsLoad) + "</span></div></div>"; /* juste avant les sources, avec le lieu */
     html += '<section class="card srcfold"><details><summary>' + esc(T().sources) + " (" + allSrc.length + ")</summary>" + sourceList(allSrc) + "</details></section>";
     html += "</div>";
     html += '<div class="seenpad"></div><button type="button" id="seenBtn" class="seenbtn' + (isSeen(aid) ? " on" : "") + '" aria-pressed="' + (isSeen(aid) ? "true" : "false") + '"><span class="dot"></span><span>' + esc(T().seenLbl) + "</span></button>";
@@ -1899,16 +1913,18 @@ body.is-fiche .footer { padding-bottom: 100px; }
 
   /* envoie ce qui attend ; une observation n'est retirée de la file qu'une fois acceptée par le serveur */
   function obsFlush() {
-    if (obsFlushing || !navigator.onLine || !window.fetch) return Promise.resolve();
+    if (obsFlushing || !navigator.onLine || !window.fetch || !obsOn()) return Promise.resolve();
     var ids = obsQ().filter(function (x) { return !x.bad; }).map(function (x) { return x.data.id; });
     if (!ids.length) return Promise.resolve();
     obsFlushing = true;
+    var denied = false;
     return ids.reduce(function (p, id) {
       return p.then(function () {
         var it = obsQ().filter(function (x) { return x.data.id === id; })[0];
-        if (!it) return;
-        return fetch(OBS_URL + "/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.data) }).then(function (r) {
+        if (!it || denied) return;
+        return fetch(OBS_URL + "/", { method: "POST", headers: obsHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(it.data) }).then(function (r) {
           if (r.ok) obsQSave(obsQ().filter(function (x) { return x.data.id !== id; }));
+          else if (r.status === 401 || r.status === 403) { denied = true; acctSoon(); }   /* pas de clé valide (ou session finie) : l'observation reste en attente */
           else if (r.status >= 400 && r.status < 500) obsQSave(obsQ().map(function (x) { if (x.data.id === id) x.bad = true; return x; }));
         }).catch(function () {});
       });
@@ -2059,9 +2075,73 @@ body.is-fiche .footer { padding-bottom: 100px; }
     if (a) h.Authorization = "Bearer " + a.token;
     return fetch(ACCOUNT_URL + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       if (r.status === 401 && path !== "/login") { acctForget(); showLogin(); throw new Error("session"); }
-      if (!r.ok) throw new Error("http " + r.status);
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error("http " + r.status); e.status = r.status; e.body = j || {}; throw e; });
       return r.json();
     });
+  }
+  /* ---------- clé d'activation : sans clé valide, pas de carte des observations, pas d'ajout, pas de « Dernière observation » ----------
+     La vraie protection est sur les relais (le site est public) : ici on ne fait que montrer ou verrouiller. */
+  function obsOn() {
+    if (!ACC_ON) return true;
+    var a = acct(), k = a && a.act;
+    return !!(k && k.active && k.expires_at > Date.now());
+  }
+  function obsHeaders(h) { h = h || {}; var a = acct(); if (a) h.Authorization = "Bearer " + a.token; return h; }
+  function keyDate(ms) { return obsDate(ms); }
+  function keyLockLabel() { return "🔒 " + T().obsTitle + " : " + T().keyLock; }
+  /* message « Votre clé a expiré » : une seule fois par clé */
+  function keyExpiredCheck() {
+    var a = acct(), k = a && a.act;
+    if (!ACC_ON || !k || !k.expires_at || k.expires_at > Date.now() || a.expSeen === k.expires_at || document.getElementById("rec") && !document.getElementById("rec").hidden) return;
+    a.expSeen = k.expires_at; acctSave(a);
+    recShow({ title: T().keyExpired, buttons: [
+      { label: T().keyAskYes, primary: true, fn: function () { recHide(); location.hash = "#/cle"; } },
+      { label: T().camClose, fn: recHide }] });
+  }
+  /* après la connexion et le pseudo : « Avez-vous une clé d'activation ? » (une fois par connexion, seulement si le compte n'a jamais eu de clé) */
+  function keyAskMaybe() {
+    var a = acct();
+    if (!ACC_ON || !a || !a.pseudo || !a.act || a.act.expires_at || a.keyAsked || obsOn()) return;
+    if (document.getElementById("pseudoBox") || document.getElementById("login") || document.getElementById("cgu")) return;
+    a.keyAsked = 1; acctSave(a);
+    recShow({ title: T().keyAsk, buttons: [
+      { label: T().keyAskYes, primary: true, fn: function () { recHide(); location.hash = "#/cle"; } },
+      { label: T().keyAskLater, fn: recHide }] });
+  }
+  function viewKey() {
+    var a = acct(), k = a && a.act;
+    var html = '<p class="eyebrow">' + esc(T().obsTitle) + "</p><h1>" + esc(T().keyMenu) + "</h1>";
+    if (!ACC_ON || !a) return { html: html + '<p class="lead">' + esc(T().keyLogin) + "</p>" };
+    if (obsOn()) return { html: html + '<p class="lead" id="keyState">' + esc(T().keyActive.replace("{d}", keyDate(k.expires_at))) + "</p>" +
+      '<p id="keyMsg" class="keymsg" role="status" hidden></p><a class="obsbtn" href="#/obs">' + esc(T().obsTitle) + " ›</a>" };
+    html += (k && k.expires_at ? '<p class="lead" id="keyState">' + esc(T().keyExpired) + "</p>" : "") +
+      '<div class="card keybox"><input class="search keyin" id="keyIn" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SAFF-XXXX-XXXX-XXXX-XXXX" aria-label="' + esc(T().keyMenu) + '">' +
+      '<p class="meta keymsg" id="keyMsg" role="status"></p><button type="button" class="rbtn primary" id="keyOk">' + esc(T().keyOk) + "</button></div>";
+    return { html: html, after: function () {
+      var inp = document.getElementById("keyIn"), msg = document.getElementById("keyMsg"), ok = document.getElementById("keyOk");
+      function send() {
+        var v = inp.value.trim();
+        if (!v) { inp.focus(); return; }
+        if (!navigator.onLine) { msg.textContent = T().accOffline; return; }
+        ok.disabled = true; msg.textContent = T().accLoading;
+        acctApi("POST", "/key", { key: v }).then(function (r) {
+          var b = acct(); if (b) { b.act = r.activation; acctSave(b); }
+          render();
+          var m = document.getElementById("keyMsg"), st = document.getElementById("keyState");
+          if (st) st.hidden = true;
+          if (m) { m.hidden = false; m.textContent = T().keyDone.replace("{d}", keyDate(r.activation.expires_at)); }
+          obsFlush();
+        }, function (e) {
+          ok.disabled = false;
+          if (e && e.message === "session") return;
+          var st = e && e.status, er = e && e.body && e.body.error;
+          if (e && e.body && e.body.activation) { var b = acct(); if (b) { b.act = e.body.activation; acctSave(b); } if (er === "active") { render(); return; } }
+          msg.textContent = st === 400 ? T().keyBad : st === 409 ? T().keyUsed : st === 410 ? T().keyExpired : st === 429 ? T().keyWait : T().keyErr;
+        });
+      }
+      ok.onclick = send;
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+    } };
   }
   /* efface tout ce qui appartient au compte sur ce téléphone (déconnexion, suppression, session expirée) */
   function acctForget() {
@@ -2089,8 +2169,9 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var srv = {}; (pr.obs || []).forEach(function (o) { srv[o.id] = 1; });
     mine.forEach(function (o) { if (srv[o.id]) o.synced = true; });
     myObsSave(mine.sort(function (x, y) { return y.ts - x.ts; }));
-    var a = acct(); if (a) { a.email = pr.email || a.email; a.name = pr.name || a.name; if (pr.pseudo !== undefined) a.pseudo = pr.pseudo || ""; acctSave(a); }
-    return changed || before !== Object.keys(m).length;
+    var a = acct(), wasOn = obsOn();
+    if (a) { a.email = pr.email || a.email; a.name = pr.name || a.name; if (pr.pseudo !== undefined) a.pseudo = pr.pseudo || ""; if (pr.activation) a.act = pr.activation; acctSave(a); }
+    return changed || before !== Object.keys(m).length || wasOn !== obsOn();
   }
   var acctSyncing = false, acctTimer = null;
   function acctSoon() { if (!ACC_ON) return; clearTimeout(acctTimer); acctTimer = setTimeout(acctSync, 1200); }
@@ -2108,12 +2189,15 @@ body.is-fiche .footer { padding-bottom: 100px; }
     return p.then(function () {
       if (seenDirty()) return acctApi("PUT", "/seen", { seen: Object.keys(loadSeen()) }).then(function () { seenDirty(false); });
     }).then(function () { return acctApi("GET", "/me"); }).then(function (pr) {
-      var changed = acctApply(pr);
+      var was = obsOn(), changed = acctApply(pr);
       pseudoCheck();
-      return changed;
-    }).then(function (changed) {
+      return { changed: changed, lock: was !== obsOn() };
+    }).then(function (c) {
       acctSyncing = false;
-      if (changed && /^#\/(mine|compte)?$/.test(location.hash || "#/")) render();
+      /* la clé vient d'être activée ailleurs, ou a expiré : on redessine la page (tuiles, menu, fiche) */
+      if (c.lock || (c.changed && /^#\/(mine|compte)?$/.test(location.hash || "#/"))) render();
+      if (obsOn()) obsFlush();
+      keyExpiredCheck(); keyAskMaybe();
     }, function () { acctSyncing = false; });
   }
   function acctAddObs(rec) {
@@ -2162,7 +2246,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
           acctSave({ token: pr.token, email: pr.email, name: pr.name });
           acctApply(pr, true);
           el.remove();
-          render(); acctSoon(); askPersist(); obsFlush(); pseudoCheck();
+          render(); acctSoon(); askPersist(); obsFlush(); pseudoCheck(); keyAskMaybe();
         }, function () { fail(T().accLoginErr); });
     }
     retry.onclick = start;
@@ -2205,7 +2289,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       ok.disabled = true; msg.textContent = T().accLoading;
       acctApi("PUT", "/pseudo", { pseudo: v }).then(function (r) {
         var a = acct(); if (a) { a.pseudo = (r && r.pseudo) || v; acctSave(a); }
-        el.remove(); render();
+        el.remove(); render(); keyAskMaybe();
       }, function (e) { ok.disabled = false; if (!e || e.message !== "session") msg.textContent = T().pseudoErr; });
     }
     ok.onclick = save;
@@ -2351,7 +2435,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
           msg.textContent = shown.length ? "" : T().obsEmpty;
         }
         sel.addEventListener("change", draw);
-        Promise.all([loadLeaflet(), fetch(OBS_URL + "/?limit=1000").then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })]).then(function (rs) {
+        Promise.all([loadLeaflet(), fetch(OBS_URL + "/?limit=1000", { headers: obsHeaders() }).then(function (r) { if (r.status === 401 || r.status === 403) { acctSoon(); throw new Error("cle"); } if (!r.ok) throw new Error("http"); return r.json(); })]).then(function (rs) {
           if (!alive) return;
           /* carte unique : on charge TOUTES les observations ; seul le zoom de départ dépend du parc choisi */
           all = (rs[1].observations || []).map(function (o) { return { id: o.id, animal: o.animal, lat: Number(o.lat), lng: Number(o.lng), ts: Number(o.ts), park: o.park || null }; });
@@ -2372,7 +2456,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
           draw();
         }).catch(function (e) {
           if (!alive) return;
-          msg.textContent = (e && e.message === "leaflet") || !navigator.onLine ? T().obsNeedNet : T().obsErr;
+          msg.textContent = e && e.message === "cle" ? T().keyLock : (e && e.message === "leaflet") || !navigator.onLine ? T().obsNeedNet : T().obsErr;
           el.hidden = true;
         });
       }
@@ -2430,6 +2514,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       else if (false) ch.push({ label: p[1] === "none" ? T().obsNone : (findPark(p[1]) ? tr(findPark(p[1]).name) : p[1]), href: "#/obs/" + p[1] });
     } else if (p[0] === "mine") ch.push({ label: mineLabel(), href: "#/mine" });
     else if (p[0] === "compte") ch.push({ label: T().accMenu, href: "#/compte" });
+    else if (p[0] === "cle") ch.push({ label: T().keyMenu, href: "#/cle" });
     else if (p[0] === "news") ch.push({ label: T().whatsNew, href: "#/news" });
     else if (p[0] === "verify") ch.push({ label: T().pendTitle, href: "#/verify" });
     return ch;
@@ -2443,8 +2528,8 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var ch = menuChain(), h = "<h2>" + esc(T().menuTitle) + "</h2>";
     var cur = ch[ch.length - 1].href;
     /* bloc fixe : toujours les mêmes trois boutons, dans le même ordre, sans décalage */
-    var fixed = [{ label: T().menuHome, href: "#/" }, { label: T().obsTitle, href: "#/obs" }, { label: mineLabel(), href: "#/mine" }];
-    if (ACC_ON && acct()) fixed.push({ label: T().accMenu, href: "#/compte" });
+    var fixed = [{ label: T().menuHome, href: "#/" }, obsOn() ? { label: T().obsTitle, href: "#/obs" } : { label: keyLockLabel(), href: "#/cle", lock: 1 }, { label: mineLabel(), href: "#/mine" }];
+    if (ACC_ON && acct()) fixed.push({ label: T().accMenu, href: "#/compte" }, { label: T().keyMenu, href: "#/cle" });
     fixed.forEach(function (x) {
       h += x.href === cur ? '<div class="mrow cur" aria-current="page">' + esc(x.label) + "</div>" : '<a class="mrow" href="' + x.href + '">' + esc(x.label) + "</a>";
     });
@@ -2487,6 +2572,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     else if (parts[0] === "a" && parts[1]) view = viewAnimal(null, parts[1]);
     else if (parts[0] === "p" && parts[1] && parts[2] === "a" && parts[3]) view = viewAnimal(parts[1], parts[3]);
     else if (parts[0] === "p" && parts[1]) view = viewPark(parts[1]);
+    else if (parts[0] === "cle" || (parts[0] === "obs" && !obsOn())) view = viewKey();   /* sans clé : les pages Observations sont verrouillées */
     else if (parts[0] === "obs" && parts[1] === "c") view = viewObsCountry(parts[2]);
     else if (parts[0] === "obs") view = viewObs(parts[1], parts[2] === "a" ? parts[3] : null);
     else if (parts[0] === "id" && parts[1] === "c") view = viewIdCountry(parts[2]);
@@ -2540,7 +2626,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
 
   render();
   cleanOld();
-  if (!cguAccepted()) showCgu(false); else { askPersist(); obsFlush(); if (ACC_ON && !acct()) showLogin(); else { acctSync(); pseudoCheck(); } }
+  if (!cguAccepted()) showCgu(false); else { askPersist(); obsFlush(); if (ACC_ON && !acct()) showLogin(); else { acctSync(); pseudoCheck(); keyExpiredCheck(); } }
 })();
 
 </script>
