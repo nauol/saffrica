@@ -662,6 +662,8 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     exige(await nb("#lsBody") === 0 && !/Dernière observation/.test(await txt("#app")), "« Dernière observation » visible sans clé");
     await go("#/p/kruger"); await W(300);
     exige(await nb('a.obsbtn.locked[href="#/cle"]') === 1 && await nb('a.obsbtn[href="#/obs/kruger"]') === 0, "page parc : bouton Observations pas verrouillé");
+    relaisStatus = 200; relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
+    await ctx.setOffline(false);
     await go("#/id"); await photo();
     const b = await boutons();
     exige(!b.includes("Noter l’observation") && b.includes("🔒 Observations : Entrez votre clé d’activation") && b.includes("Voir la fiche"), "résultat photo sans clé : " + b.join(" | "));
