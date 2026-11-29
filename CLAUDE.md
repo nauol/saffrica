@@ -140,7 +140,7 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 
 ## 13. À faire plus tard
 1. ~~Limites des parcs~~ : fait en 2.10.2 (contours OSM pour 22 parcs). Restent : Mapungubwe (trouver un contour complet), Waterberg (contour OSM ~616 km² pour 405 officiels : rectangle seulement), Tsavo Ouest (contour OSM ~7 000 km² pour 9 065 officiels). Pour un nouveau parc : Nominatim `search?format=jsonv2&polygon_geojson=1&polygon_threshold=0.002`, vérifier que la surface correspond à la surface officielle, puis ajouter `shape` + `zone` englobante. Contours dessinés sur les cartes depuis la 3.3.0.
-2. Prochaine mise à jour des données le **1er décembre 2026** (revérifier statuts UICN et chiffres ; vautours oricou et Gyps en particulier).
+2. Prochaine mise à jour des données le **1er janvier 2027** (reportée du 1er décembre 2026 par l'utilisateur ; revérifier statuts UICN et chiffres ; vautours oricou et Gyps en particulier).
 3. Sources non relues : environ 15 au Serengeti et 14 à Ruaha. Recensement national tanzanien 2024/2025 : chiffres par parc pas encore publiés.
 **⚠ Avant la sortie publique — à RAPPELER à l'utilisateur :** supprimer les **observations de test** dans la base Cloudflare D1 (au moins 2 lions à Wellington, Nouvelle-Zélande, lat ≈ −41.29, lng ≈ 174.78 ; vérifier aussi les autres tests). L'appli ne sait pas supprimer : c'est à faire dans Cloudflare → D1 → `observations` (`DELETE FROM observations WHERE …`).
 4. **Règles contre le braconnage** (cacher ou retarder les positions des espèces sensibles) avant la sortie publique.
@@ -196,6 +196,6 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 1. **Clé d'activation (§15)** : décidée, pas codée.
 2. **Supprimer les observations de test** dans Cloudflare D1 avant la sortie publique (voir §13).
 3. **Règles contre le braconnage** (§13.4) : en grande partie traitées par la clé d'activation.
-4. **Barre « Animal déjà vu »** qui recouvre encore le bas des fiches (l'utilisateur avait dit de ne pas y toucher : lui redemander).
-5. **1er décembre 2026** : mise à jour des données (statuts UICN, vautours).
+4. ~~Barre « Animal déjà vu »~~ : **voulue par l'utilisateur (29 nov. 2026), ne pas la toucher**, rien à corriger.
+5. **1er janvier 2027** : mise à jour des données (statuts UICN, vautours), reportée du 1er décembre.
 6. Plus tard : vrais nombres de mammifères sourcés (option B, §5) ; modèle agences (§14).
