@@ -184,6 +184,13 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await go("#/p/kruger/a/leopard"); await page.click("#seenBtn"); await W(2200);
     exige(srv.seen.includes("leopard") && srv.seen.includes("giraffe"), "l'animal coché n'est pas enregistré sur le compte : " + srv.seen);
     await page.click("#seenBtn"); await W(2200);
+    exige(!srv.seen.includes("leopard") && srv.seen.includes("giraffe"), "décocher un animal n'est pas enregistré sur le compte : " + srv.seen);
+    exige(await page.evaluate(() => !JSON.parse(localStorage.getItem("saffrica-seen") || "[]").includes("leopard")), "l'animal décoché est revenu tout seul sur le téléphone");
+    /* un autre téléphone décoche « giraffe » et coche « zebra » : ce téléphone suit le compte */
+    srv.seen = ["zebra"];
+    await page.evaluate(() => window.dispatchEvent(new Event("online"))); await W(1500);
+    exige(await page.evaluate(() => { const l = JSON.parse(localStorage.getItem("saffrica-seen") || "[]"); return l.length === 1 && l[0] === "zebra"; }), "ce téléphone ne suit pas les changements faits ailleurs (décoché ou coché)");
+    srv.seen = ["giraffe"]; await page.evaluate(() => window.dispatchEvent(new Event("online"))); await W(1500);
     /* suppression du compte */
     await go("#/compte"); await page.click("#accDelete"); await W();
     await clicBouton("Supprimer définitivement"); await W(600);

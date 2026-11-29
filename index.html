@@ -2050,11 +2050,19 @@ body.is-fiche .footer { padding-bottom: 100px; }
     seenMem = null;
   }
   /* fusionne ce que le serveur connaît avec ce qui est sur le téléphone (on n'efface jamais rien côté téléphone) */
-  function acctApply(pr) {
-    var m = loadSeen(), before = Object.keys(m).length, changed = false;
-    (pr.seen || []).forEach(function (k) { if (!m[k]) { m[k] = 1; changed = true; } });
+  /* merge = vrai à la connexion : on réunit les animaux du téléphone et du compte (rien ne se perd).
+     Ensuite le compte fait foi : un animal décoché sur un autre téléphone est aussi retiré ici, sauf si des changements de ce téléphone attendent d'être envoyés. */
+  function acctApply(pr, merge) {
+    var m = loadSeen(), before = Object.keys(m).length, changed = false, srvSeen = pr.seen || [];
+    if (merge) {
+      srvSeen.forEach(function (k) { if (!m[k]) { m[k] = 1; changed = true; } });
+      if (Object.keys(m).length !== srvSeen.length) seenDirty(true);
+    } else if (!seenDirty()) {
+      var want = {}; srvSeen.forEach(function (k) { want[k] = 1; });
+      Object.keys(m).forEach(function (k) { if (!want[k]) { delete m[k]; changed = true; } });
+      srvSeen.forEach(function (k) { if (!m[k]) { m[k] = 1; changed = true; } });
+    }
     if (changed) try { localStorage.setItem("saffrica-seen", JSON.stringify(Object.keys(m))); } catch (e) {}
-    if (Object.keys(m).length !== (pr.seen || []).length) seenDirty(true);
     var mine = myObs(), ids = {};
     mine.forEach(function (o) { ids[o.id] = 1; });
     (pr.obs || []).forEach(function (o) { if (!ids[o.id]) mine.push({ id: o.id, animal: o.animal, lat: Number(o.lat), lng: Number(o.lng), ts: Number(o.ts), park: o.park || null, synced: true }); });
@@ -2077,10 +2085,11 @@ body.is-fiche .footer { padding-bottom: 100px; }
         });
       });
     });
-    return p.then(function () { return acctApi("GET", "/me"); }).then(function (pr) {
+    return p.then(function () {
+      if (seenDirty()) return acctApi("PUT", "/seen", { seen: Object.keys(loadSeen()) }).then(function () { seenDirty(false); });
+    }).then(function () { return acctApi("GET", "/me"); }).then(function (pr) {
       var changed = acctApply(pr);
       pseudoCheck();
-      if (seenDirty()) return acctApi("PUT", "/seen", { seen: Object.keys(loadSeen()) }).then(function () { seenDirty(false); return changed; });
       return changed;
     }).then(function (changed) {
       acctSyncing = false;
@@ -2131,7 +2140,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
         .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
         .then(function (pr) {
           acctSave({ token: pr.token, email: pr.email, name: pr.name });
-          acctApply(pr);
+          acctApply(pr, true);
           el.remove();
           render(); acctSoon(); askPersist(); obsFlush(); pseudoCheck();
         }, function () { fail(T().accLoginErr); });

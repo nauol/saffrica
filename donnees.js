@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.2.0",
+    version: "4.2.1",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Seen animals follow your account", fr: "Les animaux vus suivent votre compte" },
+      text: { en: "When you are signed in, un-ticking a seen animal now works too, and your seen animals are the same on every phone where you use your account.", fr: "Quand vous êtes connecté, décocher un animal vu fonctionne maintenant aussi, et vos animaux vus sont les mêmes sur tous les téléphones où vous utilisez votre compte." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Your Saffrica account", fr: "Votre compte Saffrica" },
