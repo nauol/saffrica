@@ -246,6 +246,10 @@ dl.facts.stack dt { font-weight: 600; }
 .fc .v.txt { font-weight: 600; font-size: .92rem; line-height: 1.35; }
 .fc .x { font-size: .7rem; color: var(--muted); line-height: 1.35; margin-top: 3px; }
 .fc .gauge { margin-top: 6px; }
+/* échelle à 3 niveaux (mammifères quand le vrai nombre est inconnu) : remplie selon le nombre de mammifères présentés dans l'appli */
+.fc .scale { display: flex; gap: 3px; margin-top: 6px; }
+.fc .scale i { flex: 1; height: 5px; border-radius: 3px; background: var(--fill); }
+.fc .scale.s1 i:nth-child(1), .fc .scale.s2 i:nth-child(-n+2), .fc .scale.s3 i { background: var(--brand); }
 .fc .cf { align-self: flex-start; font-size: .72rem; font-weight: 650; color: var(--brand-ink); background: var(--brand-soft); border-radius: 999px; padding: 2px 8px; margin-top: 6px; }
 .fc .cf.estimate, .fc .cf.unofficial, .fc .cf.scientific { color: var(--muted); background: var(--fill); }
 .fc details.fx { margin-top: 4px; }
@@ -467,7 +471,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Related news",
       sources: "Sources",
       parkAbout: "About the park",
-      bestTime: "Best time to visit", pkAbout: "About", pkKnow: "Good to know", pkArea: "Area", pkCreated: "Established", pkMammals: "Mammals", pkBirds: "Birds", pkAnimals: "Animals in Saffrica", pkAnimalsWord: "animals", pkMore: "More details",
+      bestTime: "Best time to visit", pkAbout: "About", pkKnow: "Good to know", pkArea: "Area", pkCreated: "Established", pkMammals: "Mammals", pkBirds: "Birds", pkAnimals: "Animals in Saffrica", pkAnimalsWord: "animals", pkMore: "More details", pkSpecies: "species", pkMamNote: "App list, not the real total.",
       whatsNew: "What’s new",
       back: "Back", backPhoto: "Back to the photo", langLbl: "Language",
       accTitle: "Create your account", accLead: "Sign in with Google to keep your animals and your sightings, even if you change phones.", accPrivacy: "Your name and email are never shown to other users.", accLoading: "Connecting…", accOffline: "You need a connection to sign in. Try again when you are online.", accGisErr: "Google sign-in could not be loaded. Check your connection and try again.", accLoginErr: "Sign-in failed. Please try again.",
@@ -607,7 +611,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       moreNews: "Actualités liées",
       sources: "Sources",
       parkAbout: "À propos du parc",
-      bestTime: "Meilleure période", pkAbout: "À propos", pkKnow: "À savoir", pkArea: "Superficie", pkCreated: "Création", pkMammals: "Mammifères", pkBirds: "Oiseaux", pkAnimals: "Animaux dans Saffrica", pkAnimalsWord: "animaux", pkMore: "Plus de détails",
+      bestTime: "Meilleure période", pkAbout: "À propos", pkKnow: "À savoir", pkArea: "Superficie", pkCreated: "Création", pkMammals: "Mammifères", pkBirds: "Oiseaux", pkAnimals: "Animaux dans Saffrica", pkAnimalsWord: "animaux", pkMore: "Plus de détails", pkSpecies: "espèces", pkMamNote: "Liste de l’appli, pas le total réel.",
       whatsNew: "Nouveautés",
       back: "Retour", backPhoto: "Retour à la photo", langLbl: "Langue",
       accTitle: "Créez votre compte", accLead: "Connectez-vous avec Google pour garder vos animaux et vos observations, même si vous changez de téléphone.", accPrivacy: "Votre nom et votre adresse ne sont jamais montrés aux autres utilisateurs.", accLoading: "Connexion…", accOffline: "Il faut du réseau pour vous connecter. Réessayez quand vous êtes en ligne.", accGisErr: "La connexion Google n’a pas pu se charger. Vérifiez votre réseau et réessayez.", accLoginErr: "La connexion a échoué. Réessayez.",
@@ -854,6 +858,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     return '<div class="fc' + (o.wide ? " w" : "") + (o.cls ? " " + o.cls : "") + '"><span class="k">' + esc(label) + "</span>" +
       '<span class="v' + (v ? "" : " nf") + (o.txt ? " txt" : "") + '">' + esc(v || T().notFoundShort) + "</span>" +
       (o.gauge ? gauge(o.gauge) : "") +
+      (o.scale ? '<span class="scale s' + o.scale + '" aria-hidden="true"><i></i><i></i><i></i></span>' : "") +
       (x ? '<span class="x">' + esc(firstSentence(x)) + "</span>" : "") + "</div>";
   }
   function recogBlock(a) {
@@ -1634,11 +1639,16 @@ body.is-fiche .footer { padding-bottom: 100px; }
     return { html: html };
   }
 
+  /* animaux de l'appli qui ne sont pas des mammifères (oiseaux, reptiles, scorpion) : un nouvel animal est compté comme mammifère par défaut */
+  var NOT_MAMMAL = {}; "martialeagle whitebackedvulture lappetvulture fisheagle capevulture ruppellvulture griffonvulture marabou ostrich flamingo nilecrocodile dwarfcrocodile nilemonitor savannamonitor blackmamba spittingcobra sebapython chameleon emperorscorpion".split(" ").forEach(function (k) { NOT_MAMMAL[k] = 1; });
   /* page de parc, version courte : rectangles « En bref », à propos, à savoir, bouton Observations */
   function parkBriefTop(p, pc, br) {
     var c = br.cells || {};
     function cell(label, k) { return factCell(label, c[k] ? tr(c[k].v) : "", c[k] && c[k].x ? tr(c[k].x) : ""); }
-    var grid = '<div class="factgrid">' + cell(T().pkArea, "area") + cell(T().pkCreated, "created") + cell(T().bestTime, "best") + cell(T().pkBirds, "birds") + cell(T().pkMammals, "mammals") +
+    /* mammifères : vrai chiffre sourcé s'il existe ; sinon « N+ espèces » (mammifères présentés dans l'appli pour ce parc) avec une échelle à 3 niveaux (≥ 26, 20–25, < 20) */
+    var nMam = p.animals.filter(function (a) { return !NOT_MAMMAL[a] && D.animals[a] && !D.animals[a].group; }).length;
+    var mamCell = c.mammals ? cell(T().pkMammals, "mammals") : factCell(T().pkMammals, nMam + "+ " + T().pkSpecies, T().pkMamNote, { scale: nMam >= 26 ? 3 : nMam >= 20 ? 2 : 1 });
+    var grid = '<div class="factgrid">' + cell(T().pkArea, "area") + cell(T().pkCreated, "created") + cell(T().bestTime, "best") + cell(T().pkBirds, "birds") + mamCell +
       factCell(T().pkAnimals, p.animals.length + " " + T().pkAnimalsWord, "") + "</div>";
     function krow(r) { return '<div class="krow"><span class="k">' + esc(tr(r.k)) + "</span><p>" + esc(tr(r.t)) + "</p></div>"; }
     var rows = br.know || [];

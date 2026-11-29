@@ -216,7 +216,10 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
       exige(await nb(".card.park") === 0, id + " : l'ancienne carte du parc ne devrait plus être là");
     }
     await go("#/p/maasai-mara");
-    exige((await page.textContent(".factgrid")).includes("Non trouvé"), "Maasai Mara : « Non trouvé » attendu pour les mammifères");
+    const gm = await page.textContent(".factgrid");
+    exige(/\d+\+ espèces/.test(gm) && await nb(".factgrid .scale") === 1, "Maasai Mara : « N+ espèces » et l'échelle attendus pour les mammifères");
+    await go("#/"); await go("#/p/kruger");
+    exige(await nb(".factgrid .scale") === 0 && (await page.textContent(".factgrid")).includes("148 espèces"), "Kruger : le vrai chiffre (148) doit rester, sans échelle");
   });
   await verif("pages de parcs : aucune information perdue (chaque mot et chiffre d'origine est sur la page, fr + en)", async () => {
     const tok = (t) => (t.toLowerCase().replace(/[\u00a0\u202f]/g, " ").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || []);

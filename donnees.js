@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.1.0",
+    version: "4.1.1",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Mammals at a glance", fr: "Les mammifères d’un coup d’œil" },
+      text: { en: "When the real number of mammals of a park is not known, its page now shows a small 3-level scale based on the mammals presented in the app for that park, instead of “Not found”. It is a minimum, not the real total.", fr: "Quand le vrai nombre de mammifères d’un parc n’est pas connu, sa page montre maintenant une petite échelle à 3 niveaux, calculée avec les mammifères présentés dans l’appli pour ce parc, à la place de « Non trouvé ». C’est un minimum, pas le total réel." },
+      src: []
+    },
     {
       date: "2026-11-28",
       title: { en: "Clearer park pages", fr: "Pages des parcs plus claires" },
