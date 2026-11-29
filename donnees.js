@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.3.0",
+    version: "4.4.0",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Activation key", fr: "Clé d’activation" },
+      text: { en: "The map of sightings, adding a sighting and the “Last sighting” line now need an activation key (menu ☰ → Activation key). A key works for one account and lasts 6 months from its activation. Without a key, photo identification, “My animals” and the animal and park pages work as before.", fr: "La carte des observations, l’ajout d’une observation et la ligne « Dernière observation » demandent maintenant une clé d’activation (menu ☰ → Clé d’activation). Une clé sert à un seul compte et dure 6 mois à partir de son activation. Sans clé, l’identification par photo, « Mes animaux » et les fiches des animaux et des parcs marchent comme avant." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Light or dark mode", fr: "Mode clair ou sombre" },

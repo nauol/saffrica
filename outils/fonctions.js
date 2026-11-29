@@ -19,6 +19,9 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["geolocation"], geolocation: { latitude: -24.99, longitude: 31.59 } });
   await ctx.route("**/*saffrica-relais*/**", (r) => r.fulfill({ status: relaisStatus, json: relais }));
   await ctx.route("**/*saffrica-obs*/**", (r) => {
+    /* comme le vrai relais : sans jeton de session → 401 ; sans clé d'activation valide → 403 */
+    if (!/^Bearer .{20,}/.test(r.request().headers().authorization || "")) return r.fulfill({ status: 401, json: { error: "session" } });
+    if (!(srv.act.active && srv.act.expires_at > Date.now())) return r.fulfill({ status: 403, json: { error: "cle" } });
     if (r.request().method() === "POST") { posts.push(JSON.parse(r.request().postData() || "{}")); return r.fulfill({ json: { ok: true } }); }
     const u = new URL(r.request().url()), animal = u.searchParams.get("animal");
     if (animal) return r.fulfill({ json: { observations: [{ id: "t1", animal, lat: -24.99, lng: 31.59, ts: Date.now() - 2 * 864e5, park: "kruger" }] } });
@@ -31,10 +34,20 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await ctx.route("**/nominatim.openstreetmap.org/**", (r) => r.fulfill({ json: { address: { country: "Afrique du Sud" } } }));
   await ctx.route("**/tile.openstreetmap.org/**", (r) => r.abort());
   /* compte : relais des comptes et connexion Google simulés ; srv = ce que « le serveur » connaît */
-  const srv = { seen: [], obs: [], deleted: 0, logins: 0, pseudo: "Voya" };
+  const srv = { seen: [], obs: [], deleted: 0, logins: 0, pseudo: "Voya", act: { active: true, expires_at: Date.now() + 150 * 864e5 }, keyFails: 0, keyTries: [] };
   await ctx.route("**/*saffrica-compte*/**", (r) => {
     const q = r.request(), u = new URL(q.url()), body = JSON.parse(q.postData() || "{}");
-    const prof = () => ({ email: "voyageur@example.com", name: "Voyageur Test", pseudo: srv.pseudo, seen: srv.seen.slice(), obs: srv.obs.slice() });
+    const prof = () => ({ email: "voyageur@example.com", name: "Voyageur Test", pseudo: srv.pseudo, seen: srv.seen.slice(), obs: srv.obs.slice(), activation: Object.assign({}, srv.act) });
+    /* clé d'activation simulée : SAFF-BONN-ECLE-AAAA-AAAA = bonne clé, SAFF-PRIS-EAIL-LEUR-SAAA = déjà prise, le reste = mauvaise ; 5 échecs → pause */
+    if (u.pathname === "/key") {
+      srv.keyTries.push(body.key);
+      if (srv.keyFails >= 5) return r.fulfill({ status: 429, json: { error: "pause", wait: 60 } });
+      const k = String(body.key || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (k === "SAFFBONNECLEAAAAAAAA") { srv.act = { active: true, expires_at: Date.now() + 182 * 864e5 }; return r.fulfill({ json: { ok: true, activation: srv.act } }); }
+      srv.keyFails++;
+      if (k === "SAFFPRISEAILLEURSAAA") return r.fulfill({ status: 409, json: { error: "utilisee" } });
+      return r.fulfill({ status: 400, json: { error: "cle" } });
+    }
     if (u.pathname === "/login") { srv.logins++; return r.fulfill({ json: Object.assign({ token: "b".repeat(64) }, prof()) }); }
     if (u.pathname === "/me") return r.fulfill({ json: prof() });
     if (u.pathname === "/pseudo") { srv.pseudo = body.pseudo; return r.fulfill({ json: { ok: true, pseudo: body.pseudo } }); }
@@ -48,7 +61,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await ctx.addInitScript(() => { try {
     window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
     if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("saffrica-cgu", "4"); localStorage.setItem("awf-lang", "fr");
-      localStorage.setItem("saffrica-compte", JSON.stringify({ token: "b".repeat(64), email: "voyageur@example.com", name: "Voyageur Test", pseudo: "Voya" })); }
+      localStorage.setItem("saffrica-compte", JSON.stringify({ token: "b".repeat(64), email: "voyageur@example.com", name: "Voyageur Test", pseudo: "Voya", act: { active: true, expires_at: Date.now() + 150 * 864e5 } })); }
   } catch (e) {} });
   const page = await ctx.newPage();
   const erreurs = [];
@@ -64,6 +77,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   const photo = async () => { await page.setInputFiles("#galInput", img); await page.waitForFunction(() => { const h = document.querySelector("#rec .recin h2"); return h && !/Analyse|Préparation|Analysing|Preparing/i.test(h.textContent); }, null, { timeout: 15000 }); await W(200); };
   const ok = [];
   async function verif(nom, fn) {
+    if (process.env.SAFF_SEUL && !nom.includes(process.env.SAFF_SEUL)) return;   /* SAFF_SEUL="clé" : ne lancer que ces vérifications */
     if (process.env.SAFF_TRACE) console.log("→ " + nom);
     try { await fn(); ok.push(nom); }
     catch (e) { pb(`fonctionnalité « ${nom} » : ${String(e.message || e).split("\n")[0]}`); }
@@ -618,6 +632,93 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     exige((await page.evaluate(() => localStorage.getItem("saffrica-seen") || "")).includes("leopard"), "l'animal choisi n'est pas coché « vu »");
     await go("#/verify"); await W(600);
     exige(await nb(".pitem") === avant - 1, "la photo n'est pas retirée de la liste");
+  });
+
+  /* ---------- clé d'activation (4.4.0) ---------- */
+  const sansCle = async (act) => {
+    srv.act = act; srv.keyFails = 0;
+    await page.evaluate((a) => { const c = JSON.parse(localStorage.getItem("saffrica-compte")); c.act = a; delete c.keyAsked; delete c.expSeen; localStorage.setItem("saffrica-compte", JSON.stringify(c)); }, act);
+    await page.goto(base + "#/"); await page.reload(); await page.waitForSelector("#app *"); await W(1200);   /* reload : un simple changement de « # » ne recharge pas la page */
+    if (process.env.SAFF_TRACE) console.log("   compte :", await page.evaluate(() => localStorage.getItem("saffrica-compte")), "requêtes :", reqs.splice(0).join(" "));
+  };
+  const reqs = []; page.on("request", (q) => { if (/saffrica-(compte|obs)/.test(q.url())) reqs.push(q.method() + " " + new URL(q.url()).pathname); });
+  await verif("clé d'activation : sans clé, Observations verrouillé, pas de « Dernière observation », pas d'ajout", async () => {
+    await sansCle({ active: false, expires_at: null });
+    exige(/Avez-vous une clé d’activation/.test(await txt("#rec h2")), "« Avez-vous une clé d’activation ? » n’est pas demandé");
+    exige((await boutons()).join("|") === "Entrer ma clé|Plus tard", "boutons de la question : " + (await boutons()).join(" | "));
+    await clicBouton("Plus tard");
+    await page.reload(); await W(1200);
+    exige(!(await page.$eval("#rec", (r) => !r.hidden).catch(() => false)), "la question de la clé revient à chaque ouverture");
+    exige(await nb('.qa.obs.locked[href="#/cle"]') === 1 && await nb(".qa.obs svg rect") === 1 && /Entrez votre clé d’activation/.test(await txt(".qa.obs")), "tuile Observations pas verrouillée");
+    for (const h of ["#/obs", "#/obs/c/za", "#/obs/kruger", "#/obs/none", "#/obs/kruger/a/lion"]) {
+      await go(h); await W(300);
+      exige(await nb("#keyIn") === 1 && await nb("#obsMap") === 0, h + " : la page devrait être verrouillée (saisie de la clé)");
+    }
+    await page.click("#menuBtn"); await W();
+    const m = await txt("#menu");
+    exige(/🔒 Observations : Entrez votre clé d’activation/.test(m) && /Clé d’activation/.test(m), "menu : Observations verrouillé ou « Clé d'activation » absent : " + m);
+    await page.keyboard.press("Escape"); await W();
+    await go("#/p/kruger/a/lion"); await W(600);
+    exige(await nb("#lsBody") === 0 && !/Dernière observation/.test(await txt("#app")), "« Dernière observation » visible sans clé");
+    await go("#/p/kruger"); await W(300);
+    exige(await nb('a.obsbtn.locked[href="#/cle"]') === 1 && await nb('a.obsbtn[href="#/obs/kruger"]') === 0, "page parc : bouton Observations pas verrouillé");
+    relaisStatus = 200; relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
+    await ctx.setOffline(false);
+    await go("#/id"); await photo();
+    const b = await boutons();
+    exige(!b.includes("Noter l’observation") && b.includes("🔒 Observations : Entrez votre clé d’activation") && b.includes("Voir la fiche"), "résultat photo sans clé : " + b.join(" | "));
+    await clicBouton("🔒 Observations : Entrez votre clé d’activation");
+    exige(await page.evaluate(() => location.hash) === "#/cle", "le bouton verrouillé n'ouvre pas la page de la clé");
+  });
+  await verif("clé d'activation : mauvaise clé, déjà utilisée, 5 échecs → pause, bonne clé → tout s'ouvre", async () => {
+    await go("#/cle"); await W(300);
+    const essai = async (k, re, msg) => { await page.fill("#keyIn", k); await page.click("#keyOk"); await W(500); const t = await txt("#keyMsg"); exige(re.test(t), msg + " : « " + t + " »"); };
+    await essai("SAFF-ZZZZ-ZZZZ-ZZZZ-ZZZZ", /Cette clé n’est pas valable\./, "mauvaise clé");
+    await essai("SAFF-PRIS-EAIL-LEUR-SAAA", /Cette clé est déjà utilisée par un autre compte\./, "clé déjà utilisée");
+    await essai("abc", /pas valable/, "3e échec");
+    await essai("abcd", /pas valable/, "4e échec");
+    await essai("abcde", /pas valable/, "5e échec");
+    await essai("SAFF-BONN-ECLE-AAAA-AAAA", /Trop d’essais\. Réessayez dans 1 minute\./, "pause après 5 échecs");
+    srv.keyFails = 0;
+    await page.press("#keyIn", "Enter"); await W(600);
+    exige(/Clé activée\. Valable jusqu’au \d+ \S+ 20\d\d\./.test(await txt("#keyMsg")), "message de clé activée : « " + await txt("#keyMsg") + " »");
+    exige(await nb("#keyIn") === 0, "la saisie reste affichée après l'activation");
+    await go("#/"); await W(300);
+    exige(await nb('.qa.obs[href="#/obs"]') === 1 && await nb(".qa.locked") === 0, "tuile Observations toujours verrouillée après la clé");
+    await go("#/obs/kruger"); await page.waitForFunction(() => { const s = document.getElementById("obsSel"); return s && s.options.length > 1; }, null, { timeout: 15000 });
+    await go("#/p/kruger/a/lion"); await W(800);
+    exige(await nb("#lsBody") === 1, "« Dernière observation » absente avec une clé");
+    await go("#/cle"); await W(300);
+    exige(/Votre clé est active jusqu’au/.test(await txt("#app")), "page de la clé : état actif absent");
+  });
+  await verif("clé d'activation : expirée → message, Observations verrouillé, rien d'effacé", async () => {
+    await page.evaluate(() => localStorage.setItem("saffrica-seen", JSON.stringify(["lion"])));
+    srv.seen = ["lion"];
+    await sansCle({ active: false, expires_at: Date.now() - 864e5 });
+    exige(/Votre clé a expiré\./.test(await txt("#rec h2")), "le message « Votre clé a expiré » n'apparaît pas");
+    await clicBouton("Fermer"); await page.reload(); await W(1200);
+    exige(!(await page.$eval("#rec", (r) => !r.hidden).catch(() => false)), "le message d'expiration revient à chaque ouverture");
+    exige(await nb('.qa.obs.locked') === 1, "Observations pas verrouillé après expiration");
+    await go("#/cle"); await W(300);
+    exige(/Votre clé a expiré\./.test(await txt("#app")) && await nb("#keyIn") === 1, "page de la clé : expirée ou saisie absente");
+    exige(await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("saffrica-compte") || "null"); return c && c.pseudo && JSON.parse(localStorage.getItem("saffrica-seen")).includes("lion"); }), "compte, pseudo ou animaux vus effacés à l'expiration");
+    /* une observation en attente n'est pas envoyée ni perdue quand la clé est expirée ; elle part dès qu'une clé est valide */
+    const n0 = posts.length;
+    await page.evaluate(() => localStorage.setItem("saffrica-obsq", JSON.stringify([{ data: { id: "attente-0001", animal: "lion", lat: -24.99, lng: 31.59, ts: Date.now() - 3600e3, park: "kruger" } }])));
+    await page.reload(); await W(1200);
+    exige(posts.length === n0 && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 1 && !JSON.parse(localStorage.getItem("saffrica-obsq"))[0].bad), "sans clé, l'observation en attente est envoyée ou perdue");
+    await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
+    exige(posts.some((p) => p.id === "attente-0001") && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 0), "avec une clé valide, l'observation en attente n'est pas envoyée");
+  });
+  await verif("clé d'activation : en anglais", async () => {
+    srv.act = { active: false, expires_at: null };
+    await page.evaluate(() => { localStorage.setItem("awf-lang", "en"); const c = JSON.parse(localStorage.getItem("saffrica-compte")); c.act = { active: false, expires_at: null }; c.keyAsked = 1; localStorage.setItem("saffrica-compte", JSON.stringify(c)); });
+    await page.goto(base + "#/cle"); await page.reload(); await W(1000);
+    exige(/Activation key/.test(await txt("#app h1")) && /Activate/.test(await txt("#keyOk")), "page de la clé en anglais");
+    await go("#/"); exige(/Enter your activation key/.test(await txt(".qa.obs")), "tuile verrouillée en anglais");
+    await page.fill("#q", "").catch(() => {});
+    await page.evaluate(() => localStorage.setItem("awf-lang", "fr"));
+    await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
   });
 
   if (erreurs.length) for (const e of [...new Set(erreurs)]) pb("fonctionnalités : erreur JavaScript : " + e);
