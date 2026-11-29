@@ -1,0 +1,48 @@
+/* Saffrica pour Android : une « Trusted Web Activity » qui ouvre le site https://nauol.github.io/saffrica/
+   en plein écran, avec Chrome (connexion Google, hors ligne et observations marchent comme sur le site).
+   Le site reste la seule source : une mise à jour du site met aussi l'appli à jour, sans republier l'appli.
+   Signature : fichier et mots de passe hors du dépôt (variables SAFFRICA_KEYSTORE, SAFFRICA_KEYSTORE_PASS, SAFFRICA_KEY_ALIAS, SAFFRICA_KEY_PASS). */
+plugins { id "com.android.application" }
+
+def hote = "nauol.github.io"
+def adresse = "https://nauol.github.io/saffrica/"
+
+android {
+    namespace "io.github.nauol.saffrica"
+    compileSdk 36
+    defaultConfig {
+        applicationId "io.github.nauol.saffrica"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+        manifestPlaceholders = [hostName: hote, launchUrl: adresse]
+        resValue "string", "launchUrl", adresse
+        resValue "string", "hostName", hote
+        resValue "string", "providerAuthority", "io.github.nauol.saffrica.fileprovider"
+    }
+    signingConfigs {
+        release {
+            if (System.getenv("SAFFRICA_KEYSTORE")) {
+                storeFile file(System.getenv("SAFFRICA_KEYSTORE"))
+                storePassword System.getenv("SAFFRICA_KEYSTORE_PASS")
+                keyAlias System.getenv("SAFFRICA_KEY_ALIAS") ?: "saffrica"
+                keyPassword System.getenv("SAFFRICA_KEY_PASS") ?: System.getenv("SAFFRICA_KEYSTORE_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("SAFFRICA_KEYSTORE")) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}
