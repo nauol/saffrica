@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.2.1",
+    version: "4.2.2",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "A clearer home page", fr: "Un accueil plus clair" },
+      text: { en: "The section that leads to the parks is now called “Explore the parks”, with a short hint on how to use it.", fr: "La partie qui mène aux parcs s’appelle maintenant « Explorer les parcs », avec une petite phrase pour comprendre comment s’en servir." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Seen animals follow your account", fr: "Les animaux vus suivent votre compte" },

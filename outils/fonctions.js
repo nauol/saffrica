@@ -123,7 +123,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   });
   await verif("Identifier : d'abord le pays, puis le parc, puis la photo (centrée sur ce parc)", async () => {
     await go("#/");
-    exige(/Pays disponibles/.test(await txt("#cHead h2")), "titre « Pays disponibles… » absent");
+    exige(/Explorer les parcs/.test(await txt("#cHead h2")) && /Choisissez un pays, puis un parc/.test(await txt(".csub")), "titre « Explorer les parcs » ou sa phrase d'explication absents");
     await page.click("#idTile"); await W();
     exige(await page.evaluate(() => location.hash) === "#/id", "la tuile Identifier n'ouvre pas le choix du pays");
     exige(await nb('.ccard[href="#/id/c/na"]') === 1 && await nb('.idpick[data-none]') === 1, "cartes des pays ou « Hors parc » absentes");

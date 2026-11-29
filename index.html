@@ -83,6 +83,7 @@ h3 { letter-spacing: -0.01em; }
 .empty { color: var(--muted); text-align: center; padding: 20px 0; }
 .sectionhead { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 12px; }
 .sectionhead h2 { font-size: 1.4rem; margin: 0; }
+.sectionhead + .csub { margin: -6px 0 14px; }
 .sectionhead span { color: var(--brand-ink); font-weight: 600; font-size: .95rem; }
 
 /* --- recherche --- */
@@ -444,7 +445,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     en: {
       title: "Saffrica",
       pickCountry: "Choose a country",
-      homeEyebrow: "Safari guide", homeTitle: "Collect the wildlife", countriesH: "Countries available in the app", availN: "{n} countries", parksN: "{n} parks", explore: "Explore", otherCountries: "Other countries · coming soon", idTitle: "Identify", idSub: "by photo", idWhere: "Where are you?", idLead: "Choose the country, then the park where you take the photo. Then take or import it.", idParkPick: "Tap your park, then take the photo:", obsWhereLead: "Choose the country, then the park, to see the sightings map and note yours.", obsParkPick: "Pick your park:", obsElsewhere: "Elsewhere in this country? Take the photo directly:", obsFirst: "Note your sighting first: it will be added to the sightings map.", justFiche: "Just see the page", cancelLbl: "Cancel", orSep: "or", obsPickPrompt: "Pick on the map", obsSub: "map", seenNow: "Seen",
+      homeEyebrow: "Safari guide", homeTitle: "Collect the wildlife", countriesH: "Explore the parks", countriesSub: "Pick a country, then a park.", availN: "{n} countries", parksN: "{n} parks", explore: "Explore", otherCountries: "Other countries · coming soon", idTitle: "Identify", idSub: "by photo", idWhere: "Where are you?", idLead: "Choose the country, then the park where you take the photo. Then take or import it.", idParkPick: "Tap your park, then take the photo:", obsWhereLead: "Choose the country, then the park, to see the sightings map and note yours.", obsParkPick: "Pick your park:", obsElsewhere: "Elsewhere in this country? Take the photo directly:", obsFirst: "Note your sighting first: it will be added to the sightings map.", justFiche: "Just see the page", cancelLbl: "Cancel", orSep: "or", obsPickPrompt: "Pick on the map", obsSub: "map", seenNow: "Seen",
       pickCountryLead: "Step 1 of 4. Start by picking the country you are in.",
       search: "Search…",
       soon: "Coming soon",
@@ -584,7 +585,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     fr: {
       title: "Saffrica",
       pickCountry: "Choisissez un pays",
-      homeEyebrow: "Guide de safari", homeTitle: "Collectionnez la faune", countriesH: "Pays disponibles dans l’application", availN: "{n} pays", parksN: "{n} parcs", explore: "Explorer", otherCountries: "Autres pays · bientôt", idTitle: "Identifier", idSub: "par photo", idWhere: "Où êtes-vous ?", idLead: "Choisissez le pays, puis le parc où vous prenez la photo. Ensuite, prenez-la ou importez-la.", idParkPick: "Touchez votre parc, puis prenez la photo :", obsWhereLead: "Choisissez le pays, puis le parc, pour voir la carte des observations et noter les vôtres.", obsParkPick: "Choisissez votre parc :", obsElsewhere: "Ailleurs dans ce pays ? Prenez directement la photo :", obsFirst: "Notez d’abord votre observation : elle sera ajoutée à la carte des observations.", justFiche: "Juste voir la fiche", cancelLbl: "Annuler", orSep: "ou", obsPickPrompt: "Choisir sur la carte", obsSub: "carte", seenNow: "Vu",
+      homeEyebrow: "Guide de safari", homeTitle: "Collectionnez la faune", countriesH: "Explorer les parcs", countriesSub: "Choisissez un pays, puis un parc.", availN: "{n} pays", parksN: "{n} parcs", explore: "Explorer", otherCountries: "Autres pays · bientôt", idTitle: "Identifier", idSub: "par photo", idWhere: "Où êtes-vous ?", idLead: "Choisissez le pays, puis le parc où vous prenez la photo. Ensuite, prenez-la ou importez-la.", idParkPick: "Touchez votre parc, puis prenez la photo :", obsWhereLead: "Choisissez le pays, puis le parc, pour voir la carte des observations et noter les vôtres.", obsParkPick: "Choisissez votre parc :", obsElsewhere: "Ailleurs dans ce pays ? Prenez directement la photo :", obsFirst: "Notez d’abord votre observation : elle sera ajoutée à la carte des observations.", justFiche: "Juste voir la fiche", cancelLbl: "Annuler", orSep: "ou", obsPickPrompt: "Choisir sur la carte", obsSub: "carte", seenNow: "Vu",
       pickCountryLead: "Étape 1 sur 4. Commencez par choisir le pays où vous êtes.",
       search: "Rechercher…",
       soon: "Bientôt",
@@ -1526,7 +1527,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       '<a class="qa mine" href="#/mine">' + ICON.star + "<span>" + esc(T().mineTitle) + "<small>" + mc.n + " / " + mc.t + "</small></span></a></div>" +
       '<a class="pendlink" id="pendLink" href="#/verify" hidden></a>' +
       '<div id="res" hidden></div>' +
-      '<div class="sectionhead" id="cHead"><h2>' + esc(T().countriesH) + "</h2></div>" +
+      '<div class="sectionhead" id="cHead"><h2>' + esc(T().countriesH) + '</h2></div><p class="meta csub">' + esc(T().countriesSub) + "</p>" +
       '<ul class="clist" id="items">' + avail.map(function (c) {
         return '<li data-k="' + esc(norm(c.en + " " + c.fr)) + '">' + countryCard(c, "#/c/" + c.id) + "</li>";
       }).join("") + "</ul>" +
