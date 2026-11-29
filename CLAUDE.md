@@ -148,7 +148,7 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 6. Après les 10 pays : nouvelles fiches pour les espèces proches mais différentes (porc-épic à crête, cobe de Bohor…), avec les illustrations à fournir par l'utilisateur ; revoir les babouins de Katavi.
 7. Système de récompenses : les titres sont faits, la suite est prévue tout à la fin.
 8. ~~Refonte du design~~ : faite en 3.0.0 (§5).
-10. **À se rappeler (demandé par l'utilisateur le 27 nov. 2026)** : (a) **modifier les listes des animaux** (détails à demander à l'utilisateur) ; (b) **clé (code) agence de voyage pour les observations** (voir §14 : la carte des observations réservée aux voyageurs ayant un code d'agence).
+10. **À se rappeler (demandé par l'utilisateur le 27 nov. 2026)** : (a) **modifier les listes des animaux** (détails à demander à l'utilisateur) ; (b) **clé (code) agence de voyage pour les observations** : **décidée, détaillée au §15, à coder** (voir aussi §14).
 11. **Compte Google (4.2.0) : reste à faire chez Google** : après la mise en ligne de `confidentialite.html`, dans Google Auth Platform → Branding : page d'accueil `https://nauol.github.io/saffrica`, règles de confidentialité et conditions `https://nauol.github.io/saffrica/confidentialite.html` (pas de logo : il déclencherait une validation longue), enregistrer, puis Audience → « Publier l'application » (passer « Test » → « En production »). En attendant : ajouter l'e-mail de l'utilisateur dans « Utilisateurs test ». Ensuite : premier vrai test de connexion sur le téléphone.
 12. ~~Bouton mode sombre / clair~~ : fait en 4.3.0 (voir §6 : sélecteur soleil / lune dans « Mon compte », clé `saffrica-theme`).
 9. Commercialisation plus tard : les illustrations appartiennent à l'utilisateur ; conditions d'utilisation des données UICN à vérifier ; fond de carte OpenStreetMap à remplacer si usage commercial.
@@ -166,3 +166,25 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 - **Pistes écartées** (proposées par ChatGPT, jugées mauvaises) : SDK Nodle, partage de bande passante, vente de statistiques (positions = braconnage), calcul distribué / minage (interdit par Google Play), sondages. Autres pistes possibles plus tard : liens partenaires (affiliation lodges), bouton « Soutenir », partenariats lodges.
 - **Google Play** : faisable sans réécrire l'appli (PWA → Trusted Web Activity avec PWABuilder) ; compte 25 $ une fois ; fichier `assetlinks.json` à la racine de `nauol.github.io` (2e dépôt `nauol.github.io`) ; test fermé obligatoire 12 testeurs × 14 jours ; politique de confidentialité ; formulaire sécurité des données.
 - À faire avant de coder : demander à 3–5 agences si elles paieraient, combien et comment (par voyageur ou forfait annuel). Passage en activité commerciale = revoir la règle « zéro coût » (§1), Gemini payant, conditions UICN, fond de carte (§13.9).
+
+## 15. Clé d'activation (décidée le 29 nov. 2026 — PAS ENCORE CODÉE, à faire dans un prochain chat)
+**But (idée de l'utilisateur, voir §14)** : l'appli reste complète pour tout le monde SAUF les observations. Sans clé : détection par photo, « Mes animaux », fiches des animaux et des parcs marchent comme aujourd'hui, mais **pas de carte des observations, pas d'ajout d'observation, et la ligne « Dernière observation » des fiches est cachée**. Avec une clé valide : l'appli entière, comme aujourd'hui. Règle contre le braconnage : sans clé, personne ne voit où sont les animaux.
+
+**Décisions de l'utilisateur**
+- Nouvelle page **« Clé d'activation »** (Activation key) dans le menu ☰. Après la connexion Google et le pseudo, l'appli peut demander si la personne a une clé (donnée par une agence ou par l'utilisateur).
+- **Une clé = un seul compte Google, une seule fois** : une clé déjà utilisée ne marche plus sur un autre compte. Nombre de clés limité : **10 au début**.
+- **Durée : 6 mois à partir de l'activation** (pas de la création de la clé), pour l'appli entière ; ensuite on revient au mode normal (sans observations) avec un message du type « Votre clé a expiré ». **Rien n'est supprimé** : animaux vus, compte et pseudo restent.
+- **Anti-robots** : après **5 échecs**, pause d'**1 minute** (puis on recommence à compter), pour qu'on ne puisse pas deviner une clé.
+- **Pas de nom d'agence** écrit à côté des clés : c'est l'utilisateur qui les distribue. Claude génère les clés **dans le chat uniquement** (jamais dans le dépôt ni sur le site) et les donne en liste à l'utilisateur, qui les garde en lieu sûr.
+- **Les clés ne sont pas rangées en clair** : dans la base D1 on ne garde que leur **empreinte SHA-256** (version brouillée à sens unique). À la saisie, le serveur calcule l'empreinte de ce qui est tapé et la compare.
+- **Format proposé** : `SAFF-XXXX-XXXX-XXXX`, alphabet sans caractères ambigus (pas de 0/O/1/I/l), environ 60 bits.
+
+**Architecture prévue (la protection doit être sur le serveur : le site est public)**
+1. Worker `saffrica-compte` : table `activation_keys` (hash, created, used_by_sub, activated_at, expires_at) + table des essais ratés ; route `POST /key {key}` (vérifie, lie la clé au compte, `expires_at` = activation + 6 mois) ; `GET /me` renvoie `activation: {active, expires_at}` ; blocage 1 minute après 5 échecs.
+2. Worker `saffrica-obs` (même base D1, liaison `DB`) : **refuse de lire ou d'enregistrer des observations sans session valide d'un compte activé** (il peut lire les tables `sessions` et `activation_keys` directement). L'appli doit lui envoyer le jeton de session (`Authorization: Bearer`). `GET /latest` aussi.
+3. Appli : page « Clé d'activation » (état : sans clé / active jusqu'au … / expirée) ; sans clé, entrées « Observations » et « Dernière observation » cachées ou verrouillées avec « Entrez votre clé d'activation » ; textes fr + en ; mettre à jour les conditions (`CGU`) et **régénérer `confidentialite.html`** (le test vérifie qu'elles sont identiques).
+4. Tests : Worker avec `node:sqlite` et de faux jetons (clé valide, déjà utilisée par un autre compte, expirée, 5 échecs puis pause, sans session) ; test de l'appli dans `outils/fonctions.js`.
+5. Les clés : Claude en génère 10, calcule les empreintes et les écrit dans la table D1 (outil Cloudflare `d1_database_query`, avec l'accord de l'utilisateur) ; donne la liste à l'utilisateur dans le chat.
+
+**À régler avec l'utilisateur au moment de coder** : que devient l'écran « Observations » sans clé (caché ou verrouillé) ; les observations déjà sur la carte (anciennes, tests) ; messages exacts fr/en ; vérifier que l'utilisateur colle bien les 2 Workers mis à jour (une étape à la fois, il n'est pas développeur).
+**Pour retrouver le code actuel des Workers** (pas dans le dépôt) : outil Cloudflare `workers_get_worker_code` avec `saffrica-compte` et `saffrica-obs`.
