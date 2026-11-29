@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.1.1",
+    version: "4.2.0",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Your Saffrica account", fr: "Votre compte Saffrica" },
+      text: { en: "Sign in with Google to keep your seen animals and your sightings, even if you change phones. You choose a nickname when you create your account: it stays in your account and is never shown to others. Find your account in the ☰ menu (“My account”). The public map stays anonymous.", fr: "Connectez-vous avec Google pour garder vos animaux vus et vos observations, même si vous changez de téléphone. Vous choisissez un pseudo à la création du compte : il reste dans votre compte et n’est jamais montré aux autres. « Mon compte » se trouve dans le menu ☰. La carte publique reste anonyme." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Mammals at a glance", fr: "Les mammifères d’un coup d’œil" },

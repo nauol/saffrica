@@ -31,15 +31,16 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await ctx.route("**/nominatim.openstreetmap.org/**", (r) => r.fulfill({ json: { address: { country: "Afrique du Sud" } } }));
   await ctx.route("**/tile.openstreetmap.org/**", (r) => r.abort());
   /* compte : relais des comptes et connexion Google simulés ; srv = ce que « le serveur » connaît */
-  const srv = { seen: [], obs: [], deleted: 0, logins: 0 };
+  const srv = { seen: [], obs: [], deleted: 0, logins: 0, pseudo: "Voya" };
   await ctx.route("**/*saffrica-compte*/**", (r) => {
     const q = r.request(), u = new URL(q.url()), body = JSON.parse(q.postData() || "{}");
-    const prof = () => ({ email: "voyageur@example.com", name: "Voyageur Test", seen: srv.seen.slice(), obs: srv.obs.slice() });
+    const prof = () => ({ email: "voyageur@example.com", name: "Voyageur Test", pseudo: srv.pseudo, seen: srv.seen.slice(), obs: srv.obs.slice() });
     if (u.pathname === "/login") { srv.logins++; return r.fulfill({ json: Object.assign({ token: "b".repeat(64) }, prof()) }); }
     if (u.pathname === "/me") return r.fulfill({ json: prof() });
+    if (u.pathname === "/pseudo") { srv.pseudo = body.pseudo; return r.fulfill({ json: { ok: true, pseudo: body.pseudo } }); }
     if (u.pathname === "/seen") { srv.seen = body.seen || []; return r.fulfill({ json: { ok: true } }); }
     if (u.pathname === "/obs") { if (!srv.obs.some((o) => o.id === body.id)) srv.obs.push(body); return r.fulfill({ json: { ok: true } }); }
-    if (u.pathname === "/account" && q.method() === "DELETE") { srv.deleted++; srv.seen = []; srv.obs = []; return r.fulfill({ json: { ok: true } }); }
+    if (u.pathname === "/account" && q.method() === "DELETE") { srv.deleted++; srv.seen = []; srv.obs = []; srv.pseudo = null; return r.fulfill({ json: { ok: true } }); }
     return r.fulfill({ json: { ok: true } });
   });
   await ctx.route("https://accounts.google.com/gsi/client", (r) => r.fulfill({ contentType: "application/javascript", body:
@@ -47,7 +48,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   await ctx.addInitScript(() => { try {
     window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
     if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("saffrica-cgu", "4"); localStorage.setItem("awf-lang", "fr");
-      localStorage.setItem("saffrica-compte", JSON.stringify({ token: "b".repeat(64), email: "voyageur@example.com", name: "Voyageur Test" })); }
+      localStorage.setItem("saffrica-compte", JSON.stringify({ token: "b".repeat(64), email: "voyageur@example.com", name: "Voyageur Test", pseudo: "Voya" })); }
   } catch (e) {} });
   const page = await ctx.newPage();
   const erreurs = [];
@@ -150,6 +151,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
   });
   await verif("compte : connexion Google obligatoire, récupération, synchro, Mon compte, suppression", async () => {
     const existe = async (sel) => (await page.$(sel)) !== null;
+    srv.pseudo = null;
     srv.seen = ["giraffe"]; srv.obs = [{ id: "srv-obs-0001", animal: "lion", lat: -24.99, lng: 31.59, ts: Date.now() - 5 * 864e5, park: "kruger" }];
     /* nouveau téléphone : pas de compte, pas d'animaux vus */
     await page.evaluate(() => { localStorage.removeItem("saffrica-compte"); localStorage.removeItem("saffrica-seen"); localStorage.removeItem("saffrica-mesobs"); });
@@ -158,9 +160,23 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await page.waitForSelector("#fakeGoogle", { timeout: 8000 });
     await page.click("#fakeGoogle"); await W(800);
     exige(!(await existe("#login")), "l'écran de connexion reste affiché après la connexion");
+    /* pseudo obligatoire à la création du compte */
+    exige(await existe("#pseudoBox") && !(await existe("#pseudoCancel")), "le pseudo n'est pas demandé (ou peut être évité) après la première connexion");
+    await page.fill("#pseudoIn", "a"); await page.click("#pseudoOk"); await W(300);
+    exige(/3 à 20/.test(await txt("#pseudoMsg")) && srv.pseudo === null && await existe("#pseudoBox"), "un pseudo trop court est accepté");
+    await page.fill("#pseudoIn", "  Voya   Geur "); await page.click("#pseudoOk"); await W(800);
+    exige(!(await existe("#pseudoBox")) && srv.pseudo === "Voya Geur", "le pseudo n'est pas enregistré (nettoyé) sur le compte : " + srv.pseudo);
+    exige(await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-compte")).pseudo === "Voya Geur"), "le pseudo n'est pas gardé sur le téléphone");
     exige(await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-seen") || "[]").includes("giraffe")), "les animaux vus du compte ne sont pas récupérés");
     await go("#/compte"); await W(300);
     exige(/Voyageur Test/.test(await txt("#app h1")) && await nb("a.myobs") === 1 && /Lion/.test(await txt("a.myobs")), "« Mon compte » ne montre pas le nom ou l'observation récupérée");
+    exige(/Pseudo : Voya Geur/.test(await txt("#app")), "« Mon compte » ne montre pas le pseudo");
+    await page.click("#accPseudo"); await W(300);
+    exige(await existe("#pseudoBox") && await existe("#pseudoCancel") && await page.$eval("#pseudoIn", (i) => i.value) === "Voya Geur", "changer le pseudo : fenêtre absente ou vide");
+    await page.fill("#pseudoIn", "Lion-fan 7"); await page.click("#pseudoOk"); await W(800);
+    exige(srv.pseudo === "Lion-fan 7" && /Pseudo : Lion-fan 7/.test(await txt("#app")), "le pseudo changé n'est pas enregistré ou affiché");
+    await page.click("#accPseudo"); await W(300); await page.click("#pseudoCancel"); await W(200);
+    exige(!(await existe("#pseudoBox")), "« Annuler » ne ferme pas la fenêtre du pseudo");
     await page.click("#menuBtn"); await W();
     exige(await nb('#menu a.mrow[href="#/compte"], #menu .mrow.cur') >= 1 && /Mon compte/.test(await txt("#menu")), "« Mon compte » absent du menu");
     await page.click("#menuOv").catch(() => {}); await W();
@@ -178,6 +194,9 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     /* on se reconnecte pour la suite des tests */
     await page.waitForSelector("#fakeGoogle", { timeout: 8000 }); await page.click("#fakeGoogle"); await W(800);
     exige(!(await existe("#login")), "reconnexion impossible");
+    exige(await existe("#pseudoBox"), "après suppression puis nouvelle connexion, le pseudo doit être redemandé");
+    await page.fill("#pseudoIn", "Voya"); await page.click("#pseudoOk"); await W(800);
+    exige(!(await existe("#pseudoBox")), "le pseudo n'a pas pu être saisi à nouveau");
   });
   await verif("écrans sans textes d'explication (ils sont dans les conditions)", async () => {
     for (const h of ["#/", "#/id/c/za", "#/obs/c/za", "#/obs/kruger", "#/p/kruger/a/lion"]) {
