@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.4.0",
+    version: "4.4.1",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-29",
+      title: { en: "Lifetime activation key", fr: "Clé d’activation à vie" },
+      text: { en: "Some activation keys are valid for life: the “Activation key” page then shows “Your key is valid for life.”", fr: "Certaines clés d’activation sont valables à vie : la page « Clé d’activation » affiche alors « Votre clé est valable à vie. »" },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Activation key", fr: "Clé d’activation" },
