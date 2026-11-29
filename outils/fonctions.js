@@ -43,6 +43,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
       srv.keyTries.push(body.key);
       if (srv.keyFails >= 5) return r.fulfill({ status: 429, json: { error: "pause", wait: 60 } });
       const k = String(body.key || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (k === "SAFFAVIEAVIEAVIEAVIE") { srv.act = { active: true, expires_at: Date.UTC(9999, 11, 31) }; return r.fulfill({ json: { ok: true, activation: srv.act } }); }
       if (k === "SAFFBONNECLEAAAAAAAA") { srv.act = { active: true, expires_at: Date.now() + 182 * 864e5 }; return r.fulfill({ json: { ok: true, activation: srv.act } }); }
       srv.keyFails++;
       if (k === "SAFFPRISEAILLEURSAAA") return r.fulfill({ status: 409, json: { error: "utilisee" } });
@@ -709,6 +710,15 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     exige(posts.length === n0 && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 1 && !JSON.parse(localStorage.getItem("saffrica-obsq"))[0].bad), "sans clé, l'observation en attente est envoyée ou perdue");
     await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
     exige(posts.some((p) => p.id === "attente-0001") && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 0), "avec une clé valide, l'observation en attente n'est pas envoyée");
+  });
+  await verif("clé d'activation : clé à vie → « Valable à vie »", async () => {
+    await sansCle({ active: false, expires_at: null });
+    await page.evaluate(() => { const r = document.getElementById("rec"); if (r) r.hidden = true; });
+    await go("#/cle"); await page.fill("#keyIn", "SAFF-AVIE-AVIE-AVIE-AVIE"); await page.click("#keyOk"); await W(600);
+    exige(/Clé activée\. Valable à vie\./.test(await txt("#keyMsg")), "message de la clé à vie : « " + await txt("#keyMsg") + " »");
+    await go("#/"); await go("#/cle");
+    exige(/Votre clé est valable à vie\./.test(await txt("#app")) && !/9999/.test(await txt("#app")), "page de la clé à vie : « " + await txt("#app") + " »");
+    await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
   });
   await verif("clé d'activation : en anglais", async () => {
     srv.act = { active: false, expires_at: null };
