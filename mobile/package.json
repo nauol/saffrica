@@ -1,0 +1,19 @@
+{
+  "name": "saffrica-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Saffrica pour Android (Capacitor) : les fichiers de l'app web sont copiés dans l'appli.",
+  "scripts": {
+    "copier": "node copier-web.js",
+    "sync": "node copier-web.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "@capgo/capacitor-social-login": "8.7.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Saffrica</string>
+    <string name="title_activity_main">Saffrica</string>
+    <string name="package_name">io.github.nauol.saffrica</string>
+    <string name="custom_url_scheme">io.github.nauol.saffrica</string>
+</resources>

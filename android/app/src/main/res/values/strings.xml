@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="appName">Saffrica</string>
-    <!-- lien de confiance avec le site : le site doit publier le même lien dans https://nauol.github.io/.well-known/assetlinks.json -->
-    <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://nauol.github.io\"}}]</string>
-</resources>

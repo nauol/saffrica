@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.4.1",
+    version: "4.5.0",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-30",
+      title: { en: "Saffrica for Android", fr: "Saffrica pour Android" },
+      text: { en: "Saffrica now also exists as an Android app. In the app, you sign in with your phone’s Google account, and the photo button lets you take a photo or choose one from the gallery.", fr: "Saffrica existe aussi en appli Android. Dans l’appli, on se connecte avec le compte Google du téléphone, et le bouton photo permet de prendre une photo ou d’en choisir une dans la galerie." },
+      src: []
+    },
     {
       date: "2026-11-29",
       title: { en: "Lifetime activation key", fr: "Clé d’activation à vie" },

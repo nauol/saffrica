@@ -731,6 +731,55 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
   });
 
+  /* ---------- appli Android (Capacitor), simulée : window.Capacitor + faux module de connexion Google ---------- */
+  await verif("appli Android : connexion Google du téléphone, photo ou galerie", async () => {
+    const actx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    for (const [motif, fn] of [["**/*saffrica-relais*/**", (r) => r.fulfill({ json: relais })], ["**/*saffrica-obs*/**", (r) => r.fulfill({ json: { observations: [] } })], ["**/tile.openstreetmap.org/**", (r) => r.abort()]]) await actx.route(motif, fn);
+    const recu = [];
+    await actx.route("**/*saffrica-compte*/**", (r) => {
+      const u = new URL(r.request().url()), body = JSON.parse(r.request().postData() || "{}");
+      if (u.pathname === "/login") recu.push(body.credential);
+      return r.fulfill({ json: { token: "c".repeat(64), email: "a@example.com", name: "Android", pseudo: "Andro", seen: [], obs: [], activation: { active: true, expires_at: Date.now() + 864e5 } } });
+    });
+    await actx.addInitScript(() => {
+      window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
+      localStorage.setItem("saffrica-cgu", "4"); localStorage.setItem("awf-lang", "fr");
+      window.__sl = [];
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { SocialLogin: {
+        initialize: (o) => { window.__sl.push(["init", o.google.webClientId]); return Promise.resolve(); },
+        login: (o) => { window.__sl.push(["login", o.provider]); return Promise.resolve({ provider: "google", result: { idToken: "faux.jeton.android" } }); } } } };
+    });
+    const ap = await actx.newPage();
+    const errs = []; ap.on("pageerror", (e) => errs.push(e.message));
+    await ap.goto(base + "#/"); await ap.waitForTimeout(800);
+    exige(await ap.$("#gNative") && !(await ap.$("#fakeGoogle")), "dans l'appli, le bouton « Continuer avec Google » du téléphone n'apparaît pas");
+    exige(/Continuer avec Google/.test(await ap.$eval("#gNative", (b) => b.textContent)), "texte du bouton Google de l'appli");
+    await ap.click("#gNative"); await ap.waitForTimeout(800);
+    const sl = await ap.evaluate(() => window.__sl);
+    exige(sl.length === 2 && sl[0][1] === "test-client.apps.googleusercontent.com" && sl[1][1] === "google", "le module de connexion n'est pas appelé avec l'ID client web : " + JSON.stringify(sl));
+    exige(recu[0] === "faux.jeton.android" && !(await ap.$("#login")), "le jeton Google du téléphone n'est pas envoyé au relais des comptes");
+    await ap.evaluate(() => { location.hash = "#/obs/c/za"; }); await ap.waitForTimeout(500);
+    await ap.click("#photoBtn"); await ap.waitForTimeout(300);
+    const bs = await ap.$$eval("#rec .recbtns .rbtn", (x) => x.map((b) => b.textContent.trim()));
+    exige(bs.join("|") === "Prendre une photo|Choisir dans la galerie|Annuler", "choix photo / galerie : " + bs.join(" | "));
+    const [fc] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:text-is("Prendre une photo")')]);
+    exige(await ap.$eval("#galInput", (i) => i.getAttribute("capture")) === "environment", "« Prendre une photo » n'ouvre pas l'appareil photo");
+    await fc.setFiles(img);
+    await ap.waitForFunction(() => { const h = document.querySelector("#rec .recin h2"); return h && /Lion/.test(h.textContent); }, null, { timeout: 15000 });
+    await ap.click('#rec .rbtn:text-is("Fermer")').catch(() => {});
+    await ap.click("#photoBtn"); await ap.waitForTimeout(300);
+    const [fc2] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:text-is("Choisir dans la galerie")')]);
+    exige(!(await ap.$eval("#galInput", (i) => i.hasAttribute("capture"))), "« Choisir dans la galerie » ouvre l'appareil photo");
+    await fc2.setFiles([]);
+    exige(!errs.length, "erreur JavaScript dans l'appli : " + errs.join(" / "));
+    await actx.close();
+  });
+  await verif("site : pas de choix photo / galerie (le navigateur le propose déjà)", async () => {
+    await go("#/obs/c/za"); await W(300);
+    const [fc] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), page.click("#photoBtn")]);
+    await fc.setFiles([]);
+  });
+
   if (erreurs.length) for (const e of [...new Set(erreurs)]) pb("fonctionnalités : erreur JavaScript : " + e);
   log(`${ok.length} fonctionnalités vérifiées`);
   await ctx.close();
