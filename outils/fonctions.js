@@ -61,7 +61,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     "window.google={accounts:{id:{initialize:function(o){window.__gcb=o.callback;},renderButton:function(el){var b=document.createElement('button');b.id='fakeGoogle';b.type='button';b.textContent='Continuer avec Google';b.onclick=function(){window.__gcb({credential:'faux.jeton.google'});};el.appendChild(b);}}}};" }));
   await ctx.addInitScript(() => { try {
     window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
-    if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("saffrica-cgu", "4"); localStorage.setItem("awf-lang", "fr");
+    if (!sessionStorage.getItem("init")) { sessionStorage.setItem("init", "1"); localStorage.setItem("saffrica-cgu", "5"); localStorage.setItem("awf-lang", "fr");
       localStorage.setItem("saffrica-compte", JSON.stringify({ token: "b".repeat(64), email: "voyageur@example.com", name: "Voyageur Test", pseudo: "Voya", act: { active: true, expires_at: Date.now() + 150 * 864e5 } })); }
   } catch (e) {} });
   const page = await ctx.newPage();
@@ -297,6 +297,11 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
       });
     }
     /* la page est servie et lisible */
+    const ml = fs.readFileSync(path.join(root, "mentions-legales.html"), "utf8");
+    exige(/Éditeur/.test(ml) && /Publisher/.test(ml) && /GitHub, Inc\./.test(ml) && /Cloudflare, Inc\./.test(ml), "mentions-legales.html : éditeur ou hébergeurs absents (node outils/pages-legales.js)");
+    exige(/Politique de confidentialité/.test(doc) && /Privacy policy/.test(doc) && /24 heures au plus/.test(doc) && /PFPDT/.test(doc), "confidentialite.html : politique de confidentialité incomplète (node outils/pages-legales.js)");
+    await page.goto(base + "#/"); await W(400);
+    exige(await nb('footer a[href^="confidentialite.html"]') === 1 && await nb('footer a[href^="mentions-legales.html"]') === 1, "pied de page : liens Confidentialité / Mentions légales absents");
     await page.goto(base + "confidentialite.html"); await W(300);
     exige(await nb("section h2") === 2 && /Confidentialité et conditions/.test(await txt("#fr h2")), "la page confidentialite.html ne s'affiche pas");
     await page.goto(base + "#/"); await W(500);
@@ -434,7 +439,11 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await page.evaluate(() => localStorage.removeItem("saffrica-cgu")); await page.reload(); await W(500);
     exige(await nb("#cguOk") === 1, "les conditions ne s'affichent pas au premier lancement");
     await page.click("#cguOk"); await W();
-    exige(await page.evaluate(() => localStorage.getItem("saffrica-cgu")) === "4", "l'acceptation n'est pas mémorisée");
+    exige(await page.evaluate(() => localStorage.getItem("saffrica-cgu")) === "5", "l'acceptation n'est pas mémorisée");
+    /* conditions revues (version 5) : quelqu'un qui avait accepté la version 4 les revoit */
+    await page.evaluate(() => localStorage.setItem("saffrica-cgu", "4")); await page.reload(); await W(500);
+    exige(await nb("#cguOk") === 1, "les nouvelles conditions (version 5) ne sont pas présentées à qui avait accepté la version 4");
+    await page.click("#cguOk"); await W();
   });
 
   /* ---------- observations ---------- */
@@ -743,7 +752,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     });
     await actx.addInitScript(() => {
       window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
-      localStorage.setItem("saffrica-cgu", "4"); localStorage.setItem("awf-lang", "fr");
+      localStorage.setItem("saffrica-cgu", "5"); localStorage.setItem("awf-lang", "fr");
       window.__sl = [];
       window.Capacitor = { isNativePlatform: () => true, Plugins: { SocialLogin: {
         initialize: (o) => { window.__sl.push(["init", o.google.webClientId]); return Promise.resolve(); },

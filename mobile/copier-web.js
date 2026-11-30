@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const RACINE = path.join(__dirname, ".."), WWW = path.join(__dirname, "www");
-const FICHIERS = ["index.html", "donnees.js", "images.js", "inter.woff2", "icone.png", "icone-192.png", "manifest.webmanifest", "confidentialite.html"];
+const FICHIERS = ["index.html", "donnees.js", "images.js", "inter.woff2", "icone.png", "icone-192.png", "manifest.webmanifest", "confidentialite.html", "mentions-legales.html"];
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 for (const f of FICHIERS) fs.copyFileSync(path.join(RACINE, f), path.join(WWW, f));
