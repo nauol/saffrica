@@ -5,9 +5,9 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.1",
+    version: "4.6.2",
     lastChecked: "2026-11-15",
-    nextUpdate: "2026-12-01"
+    nextUpdate: "2027-01-01"
   },
 
   countries: [
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-30",
+      title: { en: "Next data update", fr: "Prochaine mise à jour des données" },
+      text: { en: "The next check of the figures and IUCN statuses is moved to 1 January 2027.", fr: "La prochaine vérification des chiffres et des statuts UICN est repoussée au 1er janvier 2027." },
+      src: []
+    },
     {
       date: "2026-11-30",
       title: { en: "Security", fr: "Sécurité" },
