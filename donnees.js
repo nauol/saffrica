@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.5.0",
+    version: "4.6.0",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-30",
+      title: { en: "Legal notice and privacy", fr: "Mentions légales et confidentialité" },
+      text: { en: "New “Legal notice” page and a complete privacy policy (data, purposes, retention, your rights), with links at the bottom of every page. The terms of use have been updated (activation key, rules of use, your rights) and are shown to you again. Better contrast for colour-blind and low-vision users.", fr: "Nouvelle page « Mentions légales » et politique de confidentialité complète (données, buts, durées, vos droits), avec les liens en bas de chaque page. Les conditions d’utilisation ont été mises à jour (clé d’activation, règles d’usage, vos droits) et vous sont présentées de nouveau. Meilleurs contrastes pour une lecture plus facile." },
+      src: []
+    },
     {
       date: "2026-11-30",
       title: { en: "Saffrica for Android", fr: "Saffrica pour Android" },

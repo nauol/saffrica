@@ -247,7 +247,7 @@ async function navigateur() {
   // Compte : activé avec un identifiant de test, et un compte déjà connecté (l'écran de connexion est testé dans fonctions.js)
   await ctx.addInitScript(() => { try {
     window.SAFFRICA_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
-    localStorage.setItem("saffrica-cgu", "4");
+    localStorage.setItem("saffrica-cgu", "5");
     localStorage.setItem("saffrica-compte", JSON.stringify({ token: "a".repeat(64), email: "test@example.com", name: "Test", pseudo: "Testeur", act: { active: true, expires_at: Date.now() + 150 * 864e5 } }));
   } catch (e) {} });
 

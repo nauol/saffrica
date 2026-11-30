@@ -1,0 +1,26 @@
+# Saffrica
+
+> Guide de safari en Afrique, en français et en anglais (application web et appli Android). 30 parcs au Kenya, en Afrique du Sud, en Namibie et en Tanzanie, 63 animaux. Chaque chiffre (population d’un animal dans un parc, dans le monde, statut UICN) est donné avec sa source et sa date ; quand une information manque, l’appli l’indique.
+
+Saffrica s’adresse aux voyageurs qui préparent ou font un safari. Fonctions : fiches des animaux et des parcs (marchent hors ligne), reconnaissance d’un animal par photo (intelligence artificielle), liste « Mes animaux » à cocher, carte des observations partagées (réservée aux détenteurs d’une clé d’activation, contre le braconnage). Éditeur : particulier en Suisse. L’application est une page unique (JavaScript) : les fiches ne sont pas des pages séparées.
+
+## Pages principales
+
+- [Application Saffrica](https://nauol.github.io/saffrica/) : accueil, recherche, pays, parcs et fiches des animaux
+- [Confidentialité et conditions](https://nauol.github.io/saffrica/confidentialite.html) : données collectées, droits, conditions d’utilisation
+- [Mentions légales](https://nauol.github.io/saffrica/mentions-legales.html) : éditeur, hébergeurs, crédits
+
+## Parcs
+
+- Kenya : Réserve nationale du Maasai Mara, Parc national d'Amboseli, Parc national de Tsavo Est, Parc national de Tsavo Ouest, Réserve nationale de Samburu, Parc national du lac Nakuru, Parc national de Nairobi, Parc national de Meru
+- Afrique du Sud : Parc national Kruger, Parc national d'Addo Elephant, Parc national / réserve de Pilanesberg, Parc Hluhluwe-iMfolozi, Parc transfrontalier du Kgalagadi (côté sud-africain, SANParks), Parc national de Marakele, Parc national de Mapungubwe
+- Namibie : Parc national d'Etosha, Parc national du Namib-Naukluft (avec Sossusvlei), Parc du plateau du Waterberg, Parc national de Khaudum, Parc national de Bwabwata, Parc national de Mudumu, Parc national de Nkasa Rupara
+- Tanzanie : Parc national du Serengeti, Aire de conservation du Ngorongoro (cratère inclus), Parc national de Tarangire, Parc national du lac Manyara, Parc national de Ruaha, Parc national Nyerere, Parc national de Mikumi, Parc national de Katavi
+
+## Animaux
+
+Aigle martial, Aigle pêcheur d’Afrique, Antilope noire (hippotrague noir), Antilope rouanne (hippotrague rouan), Autruche d’Afrique, Babouin chacma, Buffle d’Afrique (buffle du Cap), Caméléon bilobé, Caracal, Chacal à chabraque (à dos noir), Chacal à flancs rayés, Cobe à croissant, Cobe de Lechwe, Cobe des roseaux, Cobra cracheur du Mozambique, Crocodile du Nil, Crocodile nain, Dik-dik de Kirk, Éland du Cap, Éléphant de savane d’Afrique, Flamant rose, Gazelle de Grant, Gazelle de Thomson, Girafe, Gnou bleu, Grand koudou, Guépard, Hippopotame, Hyène brune, Hyène tachetée, Impala, Léopard, Lion, Lycaon (chien sauvage d’Afrique), Mamba noir, Mangouste rouge (ou mangouste svelte), Marabout d’Afrique, Nyala, Okapi, Oryx (gemsbok), Pangolin de Temminck (pangolin terrestre), Petit koudou, Phacochère commun, Porc-épic du Cap, Python de Seba (python de roche d’Afrique), Ratel, Rhinocéros blanc, Rhinocéros noir, Scorpion empereur, Serval, Singe vervet, Springbok, Steenbok, Suricate, Topi, Varan des savanes, Varan du Nil, Vautour africain, Vautour de Rüppell, Vautour du Cap, Vautour fauve, Vautour oricou, Zèbre de plaine
+
+## Optional
+
+- [Version de l’application](https://nauol.github.io/saffrica/) : 4.5.0

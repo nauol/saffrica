@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saffrica</title>
+<meta name="description" content="Saffrica : guide de safari en Afrique (Kenya, Afrique du Sud, Namibie, Tanzanie). 30 parcs, 63 animaux, chiffres sourcés et datés, reconnaissance des animaux par photo, carte des observations. En français et en anglais.">
+<link rel="canonical" href="https://nauol.github.io/saffrica/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Saffrica, guide de safari">
+<meta property="og:description" content="30 parcs d’Afrique, 63 animaux, chiffres sourcés, reconnaissance par photo et carte des observations.">
+<meta property="og:url" content="https://nauol.github.io/saffrica/">
+<meta property="og:image" content="https://nauol.github.io/saffrica/icone.png">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Saffrica","url":"https://nauol.github.io/saffrica/","applicationCategory":"TravelApplication","operatingSystem":"Web, Android","inLanguage":["fr","en"],"description":"Guide de safari en Afrique : 30 parcs (Kenya, Afrique du Sud, Namibie, Tanzanie), 63 animaux avec chiffres sourcés et datés, reconnaissance des animaux par photo et carte des observations.","offers":{"@type":"Offer","price":"0","priceCurrency":"CHF"}}</script>
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F110D" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("saffrica-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
@@ -14,19 +24,19 @@
 /* ===== Saffrica 3.0 : design « App premium » (clair + sombre automatique) ===== */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(inter.woff2) format("woff2"); }
 :root {
-  --bg: #F2F2F0; --card: #FFFFFF; --fill: #E7E7E2; --ink: #16170F; --muted: #6B6D64; --line: #E4E4DF;
+  --bg: #F2F2F0; --card: #FFFFFF; --fill: #E7E7E2; --ink: #16170F; --muted: #5E6058; --line: #E4E4DF;
   --brand: #2F6B3B; --brand-ink: #2F6B3B; --brand-soft: #E3EEE3; --on-brand: #FFFFFF;
   --accent: #2F6B3B; --purple: #6D3FB5; --orange: #B45309;
   --warn-bg: #FFF4E5; --warn-ink: #5A3B0C;
   --shadow: 0 1px 2px rgba(20,20,10,.06), 0 1px 1px rgba(20,20,10,.03);
   --radius: 18px;
-  --st-lc: #3a8a4a; --st-nt: #8aa62a; --st-vu: #d49a1a; --st-en: #d2631f; --st-cr: #b3261e;
+  --st-lc: #2f7a3e; --st-nt: #8aa62a; --st-vu: #d49a1a; --st-en: #b5521a; --st-cr: #b3261e;
   color-scheme: light;
 }
 /* mode sombre : suit le téléphone, sauf si l'utilisateur a choisi clair ou sombre (data-theme sur <html>) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
+    --danger-ink: #ff8a80; --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
     --brand: #2F6B3B; --brand-ink: #7CC48A; --brand-soft: #1E3322; --on-brand: #FFFFFF;
     --accent: #7CC48A; --purple: #C9ADF5; --orange: #F0A35E;
     --warn-bg: #33290F; --warn-ink: #F3DFA8;
@@ -35,7 +45,7 @@
   }
 }
 :root[data-theme="dark"] {
-    --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
+    --danger-ink: #ff8a80; --bg: #0F110D; --card: #1A1D17; --fill: #262A22; --ink: #EEEDE6; --muted: #A3A596; --line: #2B3026;
     --brand: #2F6B3B; --brand-ink: #7CC48A; --brand-soft: #1E3322; --on-brand: #FFFFFF;
     --accent: #7CC48A; --purple: #C9ADF5; --orange: #F0A35E;
     --warn-bg: #33290F; --warn-ink: #F3DFA8;
@@ -196,6 +206,7 @@ dl.facts.stack dt { font-weight: 600; }
 /* --- statut UICN --- */
 .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; color: #fff; font-size: .78rem; font-weight: 700; }
 .badge.LC { background: var(--st-lc); } .badge.NT { background: var(--st-nt); } .badge.VU { background: var(--st-vu); }
+.badge.NT, .badge.VU { color: #16170F; }   /* texte foncé : le blanc sur jaune/vert clair n'est pas assez lisible */
 .badge.EN { background: var(--st-en); } .badge.CR { background: var(--st-cr); } .badge.VAR, .badge.NE { background: #6b7280; }
 .gauge { display: inline-flex; gap: 3px; vertical-align: middle; }
 .gauge i { display: block; width: 26px; height: 10px; border-radius: 3px; }
@@ -225,6 +236,7 @@ dl.facts.stack dt { font-weight: 600; }
 :root[data-theme="dark"] .chip.unofficial { background: #3A2614; color: #F4B57E; } :root[data-theme="dark"] .chip.none { background: #3A1A17; color: #F2A39C; }
 .chip.LC, .chip.NT, .chip.VU, .chip.EN, .chip.CR, .chip.VAR, .chip.NE { color: #fff; }
 .chip.LC { background: var(--st-lc); } .chip.NT { background: var(--st-nt); } .chip.VU { background: var(--st-vu); }
+.chip.NT, .chip.VU { color: #16170F; }
 .chip.EN { background: var(--st-en); } .chip.CR { background: var(--st-cr); } .chip.VAR, .chip.NE { background: #6b7280; }
 .chip.cty { background: var(--fill); color: var(--ink); }
 .chip.cty.app { background: var(--brand-soft); color: var(--brand-ink); }
@@ -384,7 +396,7 @@ p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px
 .loginnote { margin-top: 14px; font-size: .8rem; }
 .accbtns { display: grid; gap: 10px; margin: 6px 0 24px; }
 .myobs small { display: block; margin-top: 2px; }
-.rbtn.danger { color: var(--st-cr); }
+.rbtn.danger { color: var(--danger-ink, var(--st-cr)); }
 .idpick { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .pendlink { display: inline-block; margin: 0 0 10px; padding: 8px 14px; border-radius: 999px; background: #c0392b; color: #fff; font-weight: 700; text-decoration: none; }
 .pitem { display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin: 0 0 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
@@ -449,6 +461,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
 <div id="menuOv" class="menuov" hidden></div>
 <nav id="menu" class="menu" aria-label="Menu" hidden></nav>
 <main id="app" tabindex="-1"></main>
+<noscript><div style="max-width:760px;margin:0 auto;padding:16px"><h1>Saffrica, guide de safari</h1><p>Saffrica est un guide de safari en Afrique, en français et en anglais : 30 parcs, 63 animaux, chaque chiffre avec sa source et sa date, reconnaissance des animaux par photo, carte des observations (avec une clé d’activation) et liste « Mes animaux ». L’application a besoin de JavaScript.</p><h2>Parcs</h2><ul><li>Kenya : Réserve nationale du Maasai Mara, Parc national d'Amboseli, Parc national de Tsavo Est, Parc national de Tsavo Ouest, Réserve nationale de Samburu, Parc national du lac Nakuru, Parc national de Nairobi, Parc national de Meru</li><li>Afrique du Sud : Parc national Kruger, Parc national d'Addo Elephant, Parc national / réserve de Pilanesberg, Parc Hluhluwe-iMfolozi, Parc transfrontalier du Kgalagadi (côté sud-africain, SANParks), Parc national de Marakele, Parc national de Mapungubwe</li><li>Namibie : Parc national d'Etosha, Parc national du Namib-Naukluft (avec Sossusvlei), Parc du plateau du Waterberg, Parc national de Khaudum, Parc national de Bwabwata, Parc national de Mudumu, Parc national de Nkasa Rupara</li><li>Tanzanie : Parc national du Serengeti, Aire de conservation du Ngorongoro (cratère inclus), Parc national de Tarangire, Parc national du lac Manyara, Parc national de Ruaha, Parc national Nyerere, Parc national de Mikumi, Parc national de Katavi</li></ul><p><a href="confidentialite.html">Confidentialité et conditions</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="llms.txt">Description pour les agents IA</a></p></div></noscript>
 <footer class="footer" id="footer"></footer>
 
 <!-- Les données (pays, parcs, animaux, chiffres, sources) sont dans donnees.js, au même endroit que ce fichier -->
@@ -564,7 +577,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       dlBg: "Internal detector: downloading", dlDone: "Internal detector ready for offline use.", dlFail: "Download interrupted. It will resume later.",
       dlInternal: "Download the internal detector for offline use (about 150 MB)", dlReadyShort: "Internal detector for offline use: ready", dlTitle: "Internal detector ready", dlReady: "It now works without a connection (less precise than with a connection).",
       aiFailAlert: "The smart detector did not answer. Try again in a moment.",
-      cguLink: "Read the terms again", cguAccept: "I accept and continue", cguTitle: "Before you start",
+      cguLink: "Read the terms again", privacyLink: "Privacy", legalLink: "Legal notice", cguAccept: "I accept and continue", cguTitle: "Before you start",
       detected: "Animal detected", detectedHint: "Not sure? To be certain, add the photo to the list to check.", seeCard: "See the page", addList: "Add to the list to check",
       grpHint: "These animals look alike. Pick the right one, or add the photo to the list to check.",
       grpantelope: "An antelope: which one?", grpmonkey: "A monkey: which one?", grprhino: "A rhino: which one?",
@@ -705,7 +718,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
       dlBg: "Détecteur interne : téléchargement", dlDone: "Détecteur interne prêt pour le hors ligne.", dlFail: "Téléchargement interrompu. Il reprendra plus tard.",
       dlInternal: "Télécharger le détecteur interne pour le hors ligne (environ 150 Mo)", dlReadyShort: "Détecteur interne pour le hors ligne : prêt", dlTitle: "Détecteur interne prêt", dlReady: "Il fonctionne maintenant sans connexion (moins précis qu’avec du réseau).",
       aiFailAlert: "Le détecteur intelligent n’a pas répondu. Réessayez dans un instant.",
-      cguLink: "Relire les conditions", cguAccept: "J’accepte et je continue", cguTitle: "Avant de commencer",
+      cguLink: "Relire les conditions", privacyLink: "Confidentialité", legalLink: "Mentions légales", cguAccept: "J’accepte et je continue", cguTitle: "Avant de commencer",
       detected: "Animal détecté", detectedHint: "Pas sûr ? Pour en être certain, ajoutez la photo à la liste à vérifier.", seeCard: "Voir la fiche", addList: "Ajouter à la liste à vérifier",
       grpHint: "Ces animaux se ressemblent. Choisissez le bon, ou ajoutez la photo à la liste à vérifier.",
       grpantelope: "Une antilope : laquelle ?", grpmonkey: "Un singe : lequel ?", grprhino: "Un rhinocéros : lequel ?",
@@ -1347,31 +1360,41 @@ body.is-fiche .footer { padding-bottom: 100px; }
     fr: {
       sum: "Saffrica est un guide des animaux d’Afrique. Avec du réseau, la photo que vous prenez est envoyée à une intelligence artificielle de Google pour identifier l’animal. Sans réseau, rien n’est envoyé : vous pouvez garder la photo sur votre téléphone pour la vérifier plus tard.",
       body: [
-        "À propos. Saffrica est un projet personnel et gratuit. Les informations sur les animaux viennent de sources publiques, citées dans chaque fiche avec leur date. Elles peuvent être incomplètes ou changer : elles sont données à titre indicatif.",
+        "À propos. Saffrica est un projet personnel, édité par un particulier en Suisse (voir les mentions légales). L’application est gratuite ; la carte des observations demande une clé d’activation, fournie notamment par des agences de voyage partenaires. Les informations sur les animaux viennent de sources publiques, citées dans chaque fiche avec leur date. Elles peuvent être incomplètes ou changer : elles sont données à titre indicatif.",
         "Chiffres et cartes. Les chiffres sont des estimations, pas des comptages exacts, et chacun indique sa source et sa date. Les descriptions (alimentation, taille, durée de vie, comportement, sécurité) sont des connaissances générales de référence. Respectez toujours les règles du parc et les conseils des rangers. Les cartes utilisent les données © contributeurs OpenStreetMap.",
-        "Compte. Pour utiliser Saffrica, vous vous connectez avec votre compte Google. Saffrica reçoit seulement votre adresse e-mail, votre nom et un identifiant Google. Il les garde (hébergés chez Cloudflare) avec la liste de vos animaux vus et une copie de vos observations, pour que vous les retrouviez sur un autre téléphone. Vous choisissez aussi un pseudo, gardé dans votre compte. Votre nom, votre adresse et votre pseudo ne sont jamais montrés aux autres utilisateurs : sur la carte, les observations restent anonymes, et vous seul retrouvez les vôtres depuis votre compte. Vous pouvez supprimer votre compte à tout moment (menu ☰ → Mon compte) : votre compte, vos animaux vus et vos observations sont alors effacés.",
-        "Vos photos. Quand vous avez du réseau, la photo est réduite puis envoyée à un petit service intermédiaire (hébergé chez Cloudflare), qui la transmet à l’intelligence artificielle Gemini de Google. Saffrica n’enregistre pas vos photos. Google applique ses propres règles de confidentialité : avec l’offre gratuite utilisée par Saffrica, Google peut utiliser le contenu envoyé pour améliorer ses produits. N’envoyez donc pas de photos de personnes ni d’éléments privés.",
-        "Observations. Voir la carte des observations et en ajouter demande une clé d’activation. Une clé ne sert qu’à un seul compte et dure 6 mois à partir de son activation ; ensuite, le reste de l’appli continue de marcher et rien n’est effacé. Saffrica garde dans votre compte la date d’activation de votre clé. Si vous choisissez de noter où vous avez vu un animal, l’animal, la position, la date et le parc sont envoyés à un service en ligne (hébergé chez Cloudflare) et sont visibles par les utilisateurs qui ont une clé d’activation, sur la carte du parc. Aucune photo, aucun nom, aucun identifiant n’est envoyé. La localisation de votre téléphone n’est demandée que lorsque vous choisissez de noter une observation.",
+        "Compte. Pour utiliser Saffrica, vous vous connectez avec votre compte Google. Saffrica reçoit seulement votre adresse e-mail, votre nom et un identifiant Google. Il les garde (hébergés chez Cloudflare, aux États-Unis) avec votre pseudo, la liste de vos animaux vus, une copie de vos observations et l’état de votre clé d’activation, pour que vous les retrouviez sur un autre téléphone. Votre nom, votre adresse et votre pseudo ne sont jamais montrés aux autres utilisateurs. Vous pouvez supprimer votre compte à tout moment (menu ☰ → Mon compte) : votre compte, vos animaux vus et vos observations sont alors effacés.",
+        "Vos photos. Quand vous avez du réseau, la photo est réduite puis envoyée à un petit service intermédiaire (hébergé chez Cloudflare), qui la transmet à l’intelligence artificielle Gemini de Google (aux États-Unis). Saffrica n’enregistre pas vos photos. Google applique ses propres règles de confidentialité : avec l’offre gratuite utilisée par Saffrica, Google peut utiliser le contenu envoyé pour améliorer ses produits. N’envoyez donc pas de photos de personnes ni d’éléments privés.",
+        "Observations. Voir la carte des observations et en ajouter demande une clé d’activation. Si vous choisissez de noter où vous avez vu un animal, l’animal, la position, la date et le parc sont envoyés à un service en ligne (hébergé chez Cloudflare) et sont visibles par les utilisateurs qui ont une clé d’activation, sur la carte du parc. Pour vérifier votre clé, ce service reçoit votre jeton de connexion, mais l’observation enregistrée ne contient ni photo, ni nom, ni identifiant : sur la carte, elle reste anonyme. Pour une observation hors d’un parc, la position est aussi envoyée à OpenStreetMap pour trouver le pays. La localisation de votre téléphone n’est demandée que lorsque vous choisissez de noter une observation.",
+        "Clé d’activation. Une clé ne sert qu’à un seul compte et ne peut pas être transférée. Elle dure 6 mois à partir de son activation, sauf mention contraire ; ensuite, le reste de l’appli continue de marcher et rien n’est effacé. Pour empêcher qu’on devine une clé, les essais ratés sont comptés par compte et par adresse IP, pendant 24 heures au plus.",
         "Sans réseau. L’identification par photo demande du réseau. Sans réseau, aucune photo n’est envoyée : vous pouvez la garder dans la liste « À vérifier » et la faire vérifier plus tard, quand vous aurez du réseau. Les fiches, les parcs et la recherche fonctionnent sans réseau.",
-        "Sur votre appareil. Saffrica garde sur votre téléphone la liste des animaux que vous avez vus et, si vous le demandez (bouton « Garder pour vérifier plus tard »), les photos de la liste « À vérifier ». Rien de cela n’est envoyé à Saffrica. Vous pouvez tout effacer en supprimant les données du site dans votre navigateur.",
-        "Limites. L’intelligence artificielle peut se tromper, surtout entre animaux qui se ressemblent. Vérifiez avant de vous fier à une identification, et ne vous approchez jamais d’un animal sauvage pour le photographier.",
+        "Sur votre appareil. Saffrica garde sur votre téléphone vos réglages (langue, mode clair ou sombre, conditions acceptées), votre connexion, la liste de vos animaux vus (aussi copiée dans votre compte) et, si vous le demandez (bouton « Garder pour vérifier plus tard »), les photos de la liste « À vérifier », qui ne sont envoyées nulle part. Saffrica n’utilise ni cookie publicitaire, ni outil de statistiques, ni publicité.",
+        "Règles d’usage. N’enregistrez que des observations réelles, ne tentez pas de contourner la clé d’activation ni de copier les données en masse, et n’utilisez jamais les positions des animaux pour leur nuire (braconnage, dérangement). En cas d’abus, un compte peut être suspendu ou sa clé retirée.",
+        "Propriété. Les illustrations et les textes de Saffrica appartiennent à son éditeur : ne les copiez pas sans son accord. Les données citées restent à leurs auteurs.",
+        "Limites. L’intelligence artificielle peut se tromper, surtout entre animaux qui se ressemblent. Vérifiez avant de vous fier à une identification, et ne vous approchez jamais d’un animal sauvage pour le photographier. Saffrica est fourni tel quel, sans garantie de disponibilité ; dans les limites permises par la loi, l’éditeur n’est pas responsable des décisions prises sur la base de l’appli.",
+        "Vos droits. Vous pouvez demander à consulter, corriger, recevoir ou effacer vos données, ou vous opposer à leur utilisation, en ouvrant une demande sur la page du projet (github.com/nauol/saffrica/issues), sans y écrire d’information personnelle : nous conviendrons ensuite d’un échange privé. Le détail se trouve sur la page publique « Confidentialité et conditions ».",
         "Âge. Saffrica s’adresse aux personnes de 18 ans et plus.",
-        "Ces conditions peuvent évoluer. Vous pouvez les relire à tout moment grâce au lien en bas de la page d’accueil."
+        "Droit applicable. Ces conditions sont soumises au droit suisse, sous réserve des règles protectrices du pays où vous habitez.",
+        "Ces conditions peuvent évoluer. En cas de changement important, l’appli vous les présente de nouveau. Vous pouvez les relire à tout moment grâce au lien en bas de la page d’accueil."
       ]
     },
     en: {
       sum: "Saffrica is a guide to African wildlife. With a connection, the photo you take is sent to an artificial intelligence by Google to identify the animal. Without a connection, nothing is sent: you can keep the photo on your phone and check it later.",
       body: [
-        "About. Saffrica is a free personal project. The information about animals comes from public sources, cited in each page with its date. It may be incomplete or change: it is given for information only.",
+        "About. Saffrica is a personal project, published by a private individual in Switzerland (see the legal notice). The app is free; the map of sightings requires an activation key, provided in particular by partner travel agencies. The information about animals comes from public sources, cited in each page with its date. It may be incomplete or change: it is given for information only.",
         "Figures and maps. Figures are estimates, not exact counts, and each one shows its source and date. Descriptions (diet, size, lifespan, behaviour, safety) are general reference knowledge. Always follow park rules and rangers’ advice. Maps use data © OpenStreetMap contributors.",
-        "Account. To use Saffrica, you sign in with your Google account. Saffrica only receives your email address, your name and a Google identifier. It keeps them (hosted by Cloudflare) with the list of animals you have seen and a copy of your sightings, so you can find them on another phone. You also choose a nickname, kept in your account. Your name, address and nickname are never shown to other users: on the map, sightings stay anonymous, and only you can find yours from your account. You can delete your account at any time (menu ☰ → My account): your account, your seen animals and your sightings are then erased.",
-        "Your photos. When you have a connection, the photo is shrunk and sent to a small intermediary service (hosted by Cloudflare), which passes it to Google’s Gemini artificial intelligence. Saffrica does not store your photos. Google applies its own privacy rules: with the free offer used by Saffrica, Google may use the content sent to improve its products. So do not send photos of people or private things.",
-        "Observations. Seeing the map of sightings and adding to it requires an activation key. A key works for one account only and lasts 6 months from its activation; after that, the rest of the app keeps working and nothing is erased. Saffrica keeps the activation date of your key in your account. If you choose to note where you saw an animal, the animal, the position, the date and the park are sent to an online service (hosted by Cloudflare) and are visible to users who have an activation key, on the park map. No photo, no name and no identifier is sent. Your phone’s location is only requested when you choose to note an observation.",
+        "Account. To use Saffrica, you sign in with your Google account. Saffrica only receives your email address, your name and a Google identifier. It keeps them (hosted by Cloudflare, in the United States) with your nickname, the list of animals you have seen, a copy of your sightings and the state of your activation key, so you can find them on another phone. Your name, address and nickname are never shown to other users. You can delete your account at any time (menu ☰ → My account): your account, your seen animals and your sightings are then erased.",
+        "Your photos. When you have a connection, the photo is shrunk and sent to a small intermediary service (hosted by Cloudflare), which passes it to Google’s Gemini artificial intelligence (in the United States). Saffrica does not store your photos. Google applies its own privacy rules: with the free offer used by Saffrica, Google may use the content sent to improve its products. So do not send photos of people or private things.",
+        "Observations. Seeing the map of sightings and adding to it requires an activation key. If you choose to note where you saw an animal, the animal, the position, the date and the park are sent to an online service (hosted by Cloudflare) and are visible to users who have an activation key, on the park map. To check your key, this service receives your sign-in token, but the saved sighting contains no photo, no name and no identifier: on the map, it stays anonymous. For a sighting outside a park, the position is also sent to OpenStreetMap to find the country. Your phone’s location is only requested when you choose to note an observation.",
+        "Activation key. A key works for one account only and cannot be transferred. It lasts 6 months from its activation, unless stated otherwise; after that, the rest of the app keeps working and nothing is erased. To prevent anyone from guessing a key, failed attempts are counted per account and per IP address, for 24 hours at most.",
         "Without a connection. Identifying a photo needs a connection. Without one, no photo is sent: you can keep it in the “To check” list and have it checked later, when you have a connection. The animal pages, the parks and the search work without a connection.",
-        "On your device. Saffrica keeps on your phone the list of animals you have seen and, if you ask (“Keep to check later” button), the photos of the “To check” list. None of this is sent to Saffrica. You can erase everything by deleting the site’s data in your browser.",
-        "Limits. Artificial intelligence can be wrong, especially between look-alike animals. Check before relying on an identification, and never approach a wild animal to photograph it.",
+        "On your device. Saffrica keeps on your phone your settings (language, light or dark mode, accepted terms), your sign-in, the list of animals you have seen (also copied to your account) and, if you ask (“Keep to check later” button), the photos of the “To check” list, which are sent nowhere. Saffrica uses no advertising cookie, no analytics tool and no advertising.",
+        "Rules of use. Only save real sightings, do not try to bypass the activation key or copy the data in bulk, and never use animal positions to harm them (poaching, disturbance). In case of abuse, an account may be suspended or its key withdrawn.",
+        "Ownership. Saffrica’s illustrations and texts belong to its publisher: do not copy them without permission. The cited data remain the property of their authors.",
+        "Limits. Artificial intelligence can be wrong, especially between look-alike animals. Check before relying on an identification, and never approach a wild animal to photograph it. Saffrica is provided as is, with no guarantee of availability; to the extent permitted by law, the publisher is not liable for decisions made on the basis of the app.",
+        "Your rights. You can ask to see, correct, receive or erase your data, or object to its use, by opening a request on the project page (github.com/nauol/saffrica/issues), without writing any personal information there: we will then agree on a private exchange. The details are on the public “Privacy and terms” page.",
         "Age. Saffrica is meant for people aged 18 and over.",
-        "These terms may change. You can read them again at any time with the link at the bottom of the home page."
+        "Applicable law. These terms are governed by Swiss law, subject to the protective rules of the country where you live.",
+        "These terms may change. If there is an important change, the app shows them to you again. You can read them again at any time with the link at the bottom of the home page."
       ]
     }
   };
@@ -1399,7 +1422,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     Array.prototype.forEach.call(m.querySelectorAll("button"), function (b) { b.onclick = function (ev) { ev.stopPropagation(); langMenuClose(); setLang(b.getAttribute("data-l")); }; });
     var first = m.querySelector('[aria-checked="true"]'); if (first) first.focus();
   }
-  function cguVer() { return ACC_ON ? 4 : 3; }   /* 4 = conditions avec le compte */
+  function cguVer() { return ACC_ON ? 5 : 3; }   /* 4 = conditions avec le compte ; 5 = conditions revues (clé, droits, règles d’usage, 30 nov. 2026) */
   function cguAccepted() { try { return Number(localStorage.getItem("saffrica-cgu") || 0) >= cguVer(); } catch (e) { return false; } }
   function showCgu(reading) {
     var old = document.getElementById("cgu"); if (old) old.remove();
@@ -1545,7 +1568,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
   }
   function countryCard(c, href) {
     var n = D.parks.filter(function (p) { return p.country === c.id; }).length;
-    var inner = countryCover(c) + countryMap(c) + '<span class="ctxt"><span><strong>' + esc(countryName(c)) + "</strong><small>" + esc(T().parksN.replace("{n}", n)) + "</small></span>" +
+    var inner = countryCover(c) + countryMap(c) + '<span class="ctxt"><span><strong' + (href ? "" : ' role="heading" aria-level="1"') + ">" + esc(countryName(c)) + "</strong><small>" + esc(T().parksN.replace("{n}", n)) + "</small></span>" +
       (href ? '<span class="cgo">' + esc(T().explore) + "</span>" : "") + "</span>";
     return href ? '<a class="ccard" href="' + href + '">' + inner + "</a>" : '<div class="ccard static">' + inner + "</div>";
   }
@@ -2638,14 +2661,14 @@ body.is-fiche .footer { padding-bottom: 100px; }
     document.title = T().title;
     brand.textContent = T().title;
     langBtn.innerHTML = langLabel();
-    langBtn.setAttribute("aria-label", T().langLbl);
+    langBtn.setAttribute("aria-label", (lang === "en" ? "EN" : "FR") + " – " + T().langLbl);   /* le nom lu contient le texte visible (FR/EN) */
     langBtn.setAttribute("aria-haspopup", "menu");
     langMenuClose();
 
     footer.innerHTML =
       '<p><a href="#/news">' + esc(T().whatsNew) + "</a></p>" +
       "<p>" + esc(T().checked) + ": " + esc(fmtDate(D.meta.lastChecked)) + " · " + esc(T().next) + ": " + esc(fmtDate(D.meta.nextUpdate)) + "</p>" +
-      '<p class="meta"><a href="#" id="cguLink">' + esc(T().cguLink) + "</a></p>";
+      '<p class="meta"><a href="#" id="cguLink">' + esc(T().cguLink) + '</a> · <a href="confidentialite.html#' + lang + '">' + esc(T().privacyLink) + '</a> · <a href="mentions-legales.html#' + lang + '">' + esc(T().legalLink) + "</a></p>";
     var cl = document.getElementById("cguLink");
     if (cl) cl.onclick = function (ev) { ev.preventDefault(); showCgu(true); };
 
