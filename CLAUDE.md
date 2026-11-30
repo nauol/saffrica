@@ -199,7 +199,7 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 - **Connexion Google dans l'appli : il faut un client OAuth « Android »** dans Google Cloud (projet Saffrica) : paquet `io.github.nauol.saffrica`, SHA-1 `82:0E:82:BE:72:80:EE:C2:8D:31:07:4F:8F:11:3F:65:69:0B:3C:C4` (+ SHA-1 « Play App Signing » quand l'appli sera sur Google Play). Sans lui, la connexion échoue dans l'appli (le site n'est pas touché).
 - APK à installer : `telecharger/saffrica.apk` (https://nauol.github.io/saffrica/telecharger/saffrica.apk).
 - **Clé de signature** `saffrica.jks` + mot de passe : donnés à l'utilisateur (fichiers privés), **jamais dans le dépôt**.
-- Pas d'émulateur Android dans le conteneur (pas de KVM) : l'appli n'est vérifiée qu'en simulation (navigateur) et par l'analyse de l'APK ; le vrai test se fait sur le téléphone de l'utilisateur.
+- **Client OAuth « Saffrica Android » créé par l'utilisateur le 30 nov. ; appli installée et testée sur son téléphone : « ça marche nickel »** (connexion Google, photo). Pas d'émulateur Android dans le conteneur (pas de KVM) : les prochaines versions se vérifient en simulation (`outils/fonctions.js`) puis sur le téléphone de l'utilisateur.
 - Google Play : compte développeur 25 $ une fois ; nouveau compte personnel = test fermé obligatoire (12 testeurs × 14 jours). iPhone : compte Apple 99 $/an + construction sans Mac possible (Codemagic).
 
 ## 16. Où on en est (mis à jour le 29 nov. 2026)
