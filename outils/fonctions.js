@@ -298,6 +298,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     }
     /* la page est servie et lisible */
     const ml = fs.readFileSync(path.join(root, "mentions-legales.html"), "utf8");
+    for (const [nom, txt] of [["index.html", app], ["confidentialite.html", doc], ["mentions-legales.html", ml]]) exige(!/À COMPLÉTER|TO COMPLETE/.test(txt), nom + " : il reste un champ « À COMPLÉTER »");
     exige(/Éditeur/.test(ml) && /Publisher/.test(ml) && /GitHub, Inc\./.test(ml) && /Cloudflare, Inc\./.test(ml), "mentions-legales.html : éditeur ou hébergeurs absents (node outils/pages-legales.js)");
     exige(/Politique de confidentialité/.test(doc) && /Privacy policy/.test(doc) && /24 heures au plus/.test(doc) && /PFPDT/.test(doc), "confidentialite.html : politique de confidentialité incomplète (node outils/pages-legales.js)");
     await page.goto(base + "#/"); await W(400);

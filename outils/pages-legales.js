@@ -13,9 +13,9 @@ const RACINE = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(RACINE, "index.html"), "utf8");
 const CGU = new Function(app.slice(app.indexOf("  var CGU = "), app.indexOf("  var FLAGS = ")).replace("var CGU =", "return"))();
 
-const NOM = { fr: "[À COMPLÉTER : prénom et nom]", en: "[TO COMPLETE: first and last name]" };
-const MAIL = { fr: "[À COMPLÉTER : adresse e-mail]", en: "[TO COMPLETE: email address]" };
-const VILLE = { fr: "[À COMPLÉTER : ville (facultatif)]", en: "[TO COMPLETE: town (optional)]" };
+/* éditeur : nom et e-mail à ajouter avant le Play Store (décision de l'utilisateur, 30 nov. 2026) */
+const NOM = { fr: "un particulier", en: "a private individual" };
+const MAIL = { fr: "la page du projet (github.com/nauol/saffrica/issues), sans y écrire d’information personnelle ; nous conviendrons ensuite d’un échange privé", en: "the project page (github.com/nauol/saffrica/issues), without writing any personal information there; we will then agree on a private exchange" };
 const MAJ = { fr: "30 novembre 2026", en: "30 November 2026" };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -81,13 +81,13 @@ const TEXTE = {
     titre: "Confidentialité et conditions d’utilisation",
     maj: "Mise à jour : " + MAJ.fr,
     pc: "Politique de confidentialité",
-    resp: "Responsable : " + NOM.fr + ", particulier, Suisse. Contact : " + MAIL.fr + ". Saffrica respecte la loi suisse sur la protection des données (LPD) et, pour les personnes dans l’Union européenne, le règlement général sur la protection des données (RGPD).",
+    resp: "Responsable : l’éditeur de Saffrica, un particulier en Suisse. Contact : " + MAIL.fr + ". Saffrica respecte la loi suisse sur la protection des données (LPD) et, pour les personnes dans l’Union européenne, le règlement général sur la protection des données (RGPD).",
     trait: "Les données traitées",
     transf: "Transferts hors de Suisse et de l’Union européenne. Cloudflare, Google et GitHub sont établis aux États-Unis. Les transferts s’appuient sur le Data Privacy Framework (UE–États-Unis et Suisse–États-Unis) auquel ces entreprises adhèrent, ou à défaut sur les clauses contractuelles types de la Commission européenne. L’OpenStreetMap Foundation est au Royaume-Uni, reconnu comme offrant une protection adéquate.",
     jamais: "Ce que Saffrica ne fait pas. Pas de publicité, pas d’outil de statistiques, pas de cookie de suivi, pas de vente de données, pas de décision automatique vous concernant. Votre nom, votre adresse e-mail et votre pseudo ne sont jamais montrés aux autres utilisateurs.",
     stock: "Stockage sur votre appareil. L’appli garde sur votre téléphone (stockage local du navigateur ou de l’appli) : la langue, le mode clair ou sombre, la version des conditions acceptées, votre connexion, vos animaux vus, vos observations en attente d’envoi, la dernière observation de chaque animal consultée, le pays des positions déjà cherchées, et les photos que vous gardez pour plus tard. Tout cela est nécessaire au fonctionnement demandé : aucun consentement n’est donc demandé, et il n’y a pas de bandeau cookies. Vous pouvez tout effacer en supprimant les données du site ou de l’appli.",
-    droits: "Vos droits. Vous pouvez demander à consulter vos données, à les corriger, à les recevoir dans un format courant, à les effacer, à limiter leur utilisation ou à vous y opposer, en écrivant à " + MAIL.fr + " depuis l’adresse de votre compte. Réponse sous 30 jours.",
-    suppr: "Supprimer votre compte. Dans l’appli : menu ☰ → Mon compte → Supprimer mon compte. Sans l’appli : écrivez à " + MAIL.fr + " depuis l’adresse de votre compte ; tout est effacé sous 30 jours (compte, animaux vus, observations).",
+    droits: "Vos droits. Vous pouvez demander à consulter vos données, à les corriger, à les recevoir dans un format courant, à les effacer, à limiter leur utilisation ou à vous y opposer, en passant par " + MAIL.fr + ". Réponse sous 30 jours.",
+    suppr: "Supprimer votre compte. Dans l’appli : menu ☰ → Mon compte → Supprimer mon compte. Sans l’appli : passez par " + MAIL.fr + " ; après vérification que le compte est bien le vôtre, tout est effacé sous 30 jours (compte, animaux vus, observations).",
     plainte: "Réclamation. Vous pouvez saisir le Préposé fédéral à la protection des données et à la transparence (PFPDT, www.edoeb.admin.ch) en Suisse, ou l’autorité de votre pays dans l’Union européenne (en France : la CNIL, www.cnil.fr).",
     cgu: "Conditions d’utilisation",
     autre: "English version",
@@ -97,13 +97,13 @@ const TEXTE = {
     titre: "Privacy and terms of use",
     maj: "Updated: " + MAJ.en,
     pc: "Privacy policy",
-    resp: "Controller: " + NOM.en + ", private individual, Switzerland. Contact: " + MAIL.en + ". Saffrica complies with the Swiss Federal Act on Data Protection (FADP) and, for people in the European Union, the General Data Protection Regulation (GDPR).",
+    resp: "Controller: Saffrica’s publisher, a private individual in Switzerland. Contact: " + MAIL.en + ". Saffrica complies with the Swiss Federal Act on Data Protection (FADP) and, for people in the European Union, the General Data Protection Regulation (GDPR).",
     trait: "The data processed",
     transf: "Transfers outside Switzerland and the European Union. Cloudflare, Google and GitHub are based in the United States. Transfers rely on the Data Privacy Framework (EU–US and Swiss–US) to which these companies adhere, or otherwise on the European Commission’s standard contractual clauses. The OpenStreetMap Foundation is in the United Kingdom, recognised as offering adequate protection.",
     jamais: "What Saffrica does not do. No advertising, no analytics tool, no tracking cookie, no sale of data, no automated decision about you. Your name, email address and nickname are never shown to other users.",
     stock: "Storage on your device. The app keeps on your phone (local storage of the browser or the app): the language, light or dark mode, the version of the accepted terms, your sign-in, your seen animals, sightings waiting to be sent, the last sighting of each animal you viewed, the country of positions already looked up, and the photos you keep for later. All of this is needed for the service you ask for: no consent is therefore requested, and there is no cookie banner. You can erase everything by deleting the site’s or the app’s data.",
-    droits: "Your rights. You can ask to see your data, correct it, receive it in a common format, erase it, restrict its use or object to it, by writing to " + MAIL.en + " from your account’s address. Answer within 30 days.",
-    suppr: "Delete your account. In the app: menu ☰ → My account → Delete my account. Without the app: write to " + MAIL.en + " from your account’s address; everything is erased within 30 days (account, seen animals, sightings).",
+    droits: "Your rights. You can ask to see your data, correct it, receive it in a common format, erase it, restrict its use or object to it, through " + MAIL.en + ". Answer within 30 days.",
+    suppr: "Delete your account. In the app: menu ☰ → My account → Delete my account. Without the app: go through " + MAIL.en + "; once we have checked the account is yours, everything is erased within 30 days (account, seen animals, sightings).",
     plainte: "Complaints. You can contact the Swiss Federal Data Protection and Information Commissioner (FDPIC, www.edoeb.admin.ch), or the authority of your country in the European Union.",
     cgu: "Terms of use",
     autre: "Version française",
@@ -180,7 +180,7 @@ const ML = {
   fr: {
     titre: "Mentions légales",
     blocs: [
-      ["Éditeur", "Saffrica est édité par " + NOM.fr + ", particulier, " + VILLE.fr + ", Suisse. Contact : " + MAIL.fr + ". Responsable de la publication : " + NOM.fr + "."],
+      ["Éditeur", "Saffrica est édité par " + NOM.fr + " en Suisse, qui est aussi responsable de la publication. Contact : " + MAIL.fr + "."],
       ["Hébergement", "Site : GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (github.com). Données et services en ligne (comptes, observations, relais vers l’IA) : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (cloudflare.com)."],
       ["Application Android", "L’application Android de Saffrica contient les mêmes pages que le site et utilise les mêmes services."],
       ["Propriété intellectuelle", "Les illustrations des animaux, les textes et le logo de Saffrica appartiennent à son éditeur. Toute reproduction sans accord est interdite. Les chiffres et informations citées restent à leurs sources, indiquées sur chaque fiche."],
@@ -192,7 +192,7 @@ const ML = {
   en: {
     titre: "Legal notice",
     blocs: [
-      ["Publisher", "Saffrica is published by " + NOM.en + ", private individual, " + VILLE.en + ", Switzerland. Contact: " + MAIL.en + ". Publication manager: " + NOM.en + "."],
+      ["Publisher", "Saffrica is published by " + NOM.en + " in Switzerland, who is also the publication manager. Contact: " + MAIL.en + "."],
       ["Hosting", "Site: GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States (github.com). Data and online services (accounts, sightings, relay to the AI): Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States (cloudflare.com)."],
       ["Android app", "Saffrica’s Android app contains the same pages as the site and uses the same services."],
       ["Intellectual property", "Saffrica’s animal illustrations, texts and logo belong to its publisher. Any reproduction without permission is forbidden. The figures and information cited remain the property of their sources, shown on each page."],
