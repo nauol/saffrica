@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "io.github.nauol.saffrica",
-    "sha256_cert_fingerprints": ["25:BF:50:79:3A:A3:AA:F5:48:7F:FB:21:55:C8:29:DC:5D:CF:ED:46:D9:64:BB:DE:C7:5C:0C:65:F9:69:DE:55"]
-  }
-}]

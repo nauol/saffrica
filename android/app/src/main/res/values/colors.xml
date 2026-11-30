@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- mêmes couleurs que le site (fond clair #F2F2F0, sombre #0F110D) -->
-    <color name="primary">#F2F2F0</color>
-    <color name="primaryDark">#0F110D</color>
-    <color name="navigation">#F2F2F0</color>
-    <color name="navigationDark">#0F110D</color>
-    <color name="splash">#2C4A28</color>
-</resources>
