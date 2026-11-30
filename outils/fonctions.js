@@ -741,6 +741,20 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
   });
 
+  await verif("photo : jeton de connexion envoyé au relais, limite de photos du jour", async () => {
+    const corps = [];
+    const ecoute = (q) => { if (/saffrica-relais/.test(q.url()) && q.method() === "POST") corps.push(JSON.parse(q.postData() || "{}")); };
+    page.on("request", ecoute);
+    relaisStatus = 200; relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
+    await go("#/id"); await photo();
+    exige(corps.length === 1 && typeof corps[0].token === "string" && corps[0].token.length >= 20, "le jeton de connexion n'est pas envoyé avec la photo");
+    await page.evaluate(() => { const r = document.getElementById("rec"); if (r) r.hidden = true; });
+    relaisStatus = 429; relais = { error: "quota_jour" };
+    await go("#/id"); await photo();
+    exige(/limite de photos pour aujourd’hui/.test(await txt("#rec h2")), "message de limite du jour absent : « " + await txt("#rec h2") + " »");
+    page.off("request", ecoute);
+    relaisStatus = 200; relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
+  });
   /* ---------- appli Android (Capacitor), simulée : window.Capacitor + faux module de connexion Google ---------- */
   await verif("appli Android : connexion Google du téléphone, photo ou galerie", async () => {
     const actx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });

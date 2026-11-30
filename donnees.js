@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.0",
+    version: "4.6.1",
     lastChecked: "2026-11-15",
     nextUpdate: "2026-12-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-11-30",
+      title: { en: "Security", fr: "Sécurité" },
+      text: { en: "Photo recognition is now reserved for signed-in accounts, with a limit of 100 photos per day, to protect the service from abuse. The map library is checked before it is used.", fr: "La reconnaissance photo est maintenant réservée aux comptes connectés, avec une limite de 100 photos par jour, pour protéger le service contre les abus. La bibliothèque des cartes est vérifiée avant d’être utilisée." },
+      src: []
+    },
     {
       date: "2026-11-30",
       title: { en: "Legal notice and privacy", fr: "Mentions légales et confidentialité" },
