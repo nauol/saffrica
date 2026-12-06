@@ -423,9 +423,9 @@ p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px
 .rbtn.primary { background: var(--brand); color: #fff; }
 .rbtn.ghost { background: transparent; color: var(--muted); font-weight: 600; }
 .recbtns .rbtn.primary { flex: 1 1 100%; }
-/* boutons larges avec icône (choix photo / galerie dans l'appli) : même taille, icône à gauche du texte */
-.recbtns .rbtn.wide { flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-.rbtn.wide svg { width: 22px; height: 22px; flex: none; }
+/* boutons larges avec icône (choix photo / galerie dans l'appli) : même taille, icônes au même endroit */
+.recbtns .rbtn.wide { flex: 1 1 100%; position: relative; padding-left: 52px; padding-right: 52px; }
+.rbtn.wide svg { position: absolute; left: 20px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); }   /* icônes alignées l'une au-dessus de l'autre, texte centré */
 .obsform { text-align: left; }
 .obsform label { display: block; margin: 6px 2px 2px; }
 .obsform .search { margin-bottom: 4px; }
