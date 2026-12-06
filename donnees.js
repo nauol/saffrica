@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.2",
+    version: "4.6.3",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-06",
+      title: { en: "Photo or gallery", fr: "Photo ou galerie" },
+      text: { en: "In the Android app, the “Take a photo” and “Choose from the gallery” buttons are now the same size, with a camera and a folder icon.", fr: "Dans l’appli Android, les boutons « Prendre une photo » et « Choisir dans la galerie » ont maintenant la même taille, avec une icône d’appareil photo et de dossier." },
+      src: []
+    },
     {
       date: "2026-11-30",
       title: { en: "Next data update", fr: "Prochaine mise à jour des données" },

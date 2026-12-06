@@ -786,13 +786,16 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await ap.click("#photoBtn"); await ap.waitForTimeout(300);
     const bs = await ap.$$eval("#rec .recbtns .rbtn", (x) => x.map((b) => b.textContent.trim()));
     exige(bs.join("|") === "Prendre une photo|Choisir dans la galerie|Annuler", "choix photo / galerie : " + bs.join(" | "));
-    const [fc] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:text-is("Prendre une photo")')]);
+    /* les 2 boutons ont la même largeur et leurs icônes sont l'une au-dessus de l'autre */
+    const geo = await ap.$$eval("#rec .rbtn.wide", (x) => x.map((b) => { const r = b.getBoundingClientRect(), i = b.querySelector("svg").getBoundingClientRect(); return [Math.round(r.width), Math.round(i.left)]; }));
+    exige(geo.length === 2 && geo[0][0] === geo[1][0] && geo[0][1] === geo[1][1], "boutons photo / galerie : largeurs ou icônes pas alignées " + JSON.stringify(geo));
+    const [fc] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:has-text("Prendre une photo")')]);
     exige(await ap.$eval("#galInput", (i) => i.getAttribute("capture")) === "environment", "« Prendre une photo » n'ouvre pas l'appareil photo");
     await fc.setFiles(img);
     await ap.waitForFunction(() => { const h = document.querySelector("#rec .recin h2"); return h && /Lion/.test(h.textContent); }, null, { timeout: 15000 });
     await ap.click('#rec .rbtn:text-is("Fermer")').catch(() => {});
     await ap.click("#photoBtn"); await ap.waitForTimeout(300);
-    const [fc2] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:text-is("Choisir dans la galerie")')]);
+    const [fc2] = await Promise.all([ap.waitForEvent("filechooser"), ap.click('#rec .rbtn:has-text("Choisir dans la galerie")')]);
     exige(!(await ap.$eval("#galInput", (i) => i.hasAttribute("capture"))), "« Choisir dans la galerie » ouvre l'appareil photo");
     await fc2.setFiles([]);
     exige(!errs.length, "erreur JavaScript dans l'appli : " + errs.join(" / "));
