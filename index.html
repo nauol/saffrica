@@ -445,6 +445,8 @@ p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px
 .menu h2 { margin: 8px 4px 10px; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; }
 .menu .mrow { display: block; width: 100%; text-align: left; border: 0; background: var(--card); font: inherit; font-weight: 600; color: inherit; padding: 13px 14px; border-radius: 14px; margin-bottom: 6px; text-decoration: none; cursor: pointer; box-shadow: var(--shadow); }
 .menu h2.mpath { margin-top: 20px; }
+.menu .mrow.msub { margin-left: 18px; width: calc(100% - 18px); }   /* parties de l'accueil : un peu décalées à droite */
+.menu .mrow.mgap { margin-top: 26px; }   /* Mon compte + Clé d'activation : séparés du reste */
 .menu .mrow.cur { background: var(--brand); color: #fff; }
 
 /* --- pied de page --- */
@@ -2583,6 +2585,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     } else if (p[0] === "mine") ch.push({ label: mineLabel(), href: "#/mine" });
     else if (p[0] === "compte") ch.push({ label: T().accMenu, href: "#/compte" });
     else if (p[0] === "cle") ch.push({ label: T().keyMenu, href: "#/cle" });
+    else if (p[0] === "id") ch.push({ label: T().idTitle + " " + T().idSub, href: "#/id" });
     else if (p[0] === "news") ch.push({ label: T().whatsNew, href: "#/news" });
     else if (p[0] === "verify") ch.push({ label: T().pendTitle, href: "#/verify" });
     return ch;
@@ -2595,11 +2598,17 @@ body.is-fiche .footer { padding-bottom: 100px; }
   function menuOpen() {
     var ch = menuChain(), h = "<h2>" + esc(T().menuTitle) + "</h2>";
     var cur = ch[ch.length - 1].href;
-    /* bloc fixe : toujours les mêmes trois boutons, dans le même ordre, sans décalage */
-    var fixed = [{ label: T().menuHome, href: "#/" }, obsOn() ? { label: T().obsTitle, href: "#/obs" } : { label: keyLockLabel(), href: "#/cle", lock: 1 }, { label: mineLabel(), href: "#/mine" }];
-    if (ACC_ON && acct()) fixed.push({ label: T().accMenu, href: "#/compte" }, { label: T().keyMenu, href: "#/cle" });
+    /* bloc fixe (voulu par l'utilisateur, déc. 2026) : Accueil, puis ses 3 parties un peu décalées à droite
+       (Identifier, Observations, Mes animaux : même ordre que les tuiles de l'accueil),
+       puis, après un espace, Mon compte et Clé d'activation */
+    var fixed = [{ label: T().menuHome, href: "#/" },
+      { label: T().idTitle + " " + T().idSub, href: "#/id", sub: 1 },
+      obsOn() ? { label: T().obsTitle, href: "#/obs", sub: 1 } : { label: keyLockLabel(), href: "#/cle", lock: 1, sub: 1 },
+      { label: mineLabel(), href: "#/mine", sub: 1 }];
+    if (ACC_ON && acct()) fixed.push({ label: T().accMenu, href: "#/compte", gap: 1 }, { label: T().keyMenu, href: "#/cle" });
     fixed.forEach(function (x) {
-      h += x.href === cur ? '<div class="mrow cur" aria-current="page">' + esc(x.label) + "</div>" : '<a class="mrow" href="' + x.href + '">' + esc(x.label) + "</a>";
+      var cls = "mrow" + (x.sub ? " msub" : "") + (x.gap ? " mgap" : "");
+      h += x.href === cur && !x.lock ? '<div class="' + cls + ' cur" aria-current="page">' + esc(x.label) + "</div>" : '<a class="' + cls + '" href="' + x.href + '">' + esc(x.label) + "</a>";
     });
     /* chemin sous le bloc fixe : pays > parc > animal (ou pays > parc pour les observations) */
     var fh = fixed.map(function (x) { return x.href; });

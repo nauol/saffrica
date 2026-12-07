@@ -755,6 +755,16 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     page.off("request", ecoute);
     relaisStatus = 200; relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
   });
+  await verif("menu : Accueil, ses 3 parties décalées (Identifier, Observations, Mes animaux), puis compte à part", async () => {
+    await go("#/"); await page.click("#menuBtn"); await W();
+    const rows = await page.$$eval("#menu .mrow", (x) => x.map((r) => ({ t: r.textContent.trim(), sub: r.classList.contains("msub"), gap: r.classList.contains("mgap"), left: Math.round(r.getBoundingClientRect().left) })));
+    exige(/^Accueil$/.test(rows[0].t) && !rows[0].sub, "1re ligne du menu : Accueil");
+    exige(/^Identifier par photo$/.test(rows[1].t) && /^Observations/.test(rows[2].t) && /^Mes animaux/.test(rows[3].t), "ordre du menu : " + rows.slice(0, 4).map((r) => r.t).join(" | "));
+    exige(rows[1].sub && rows[2].sub && rows[3].sub && rows[1].left > rows[0].left, "les 3 parties de l'accueil ne sont pas décalées à droite");
+    exige(/^Mon compte$/.test(rows[4].t) && rows[4].gap && !rows[4].sub && /^Clé d’activation$/.test(rows[5].t), "Mon compte / Clé d'activation pas à part : " + rows.slice(4, 6).map((r) => r.t).join(" | "));
+    await page.click('#menu a.mrow[href="#/id"]'); await W();
+    exige(await page.evaluate(() => location.hash) === "#/id", "« Identifier par photo » n'ouvre pas la page Identifier");
+  });
   /* ---------- appli Android (Capacitor), simulée : window.Capacitor + faux module de connexion Google ---------- */
   await verif("appli Android : connexion Google du téléphone, photo ou galerie", async () => {
     const actx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
