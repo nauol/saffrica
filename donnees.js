@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.3",
+    version: "4.6.4",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-07",
+      title: { en: "Clearer menu", fr: "Menu plus clair" },
+      text: { en: "The ☰ menu now also has “Identify by photo”. The three parts of the home page (Identify, Sightings, My animals) are slightly indented under Home, and “My account” and “Activation key” are set apart.", fr: "Le menu ☰ contient maintenant aussi « Identifier par photo ». Les trois parties de l’accueil (Identifier, Observations, Mes animaux) sont un peu décalées sous Accueil, et « Mon compte » et « Clé d’activation » sont mis à part." },
+      src: []
+    },
     {
       date: "2026-12-06",
       title: { en: "Photo or gallery", fr: "Photo ou galerie" },
