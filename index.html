@@ -1217,6 +1217,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var shot = null, close = { label: T().camClose, fn: recHide };
     var ctx = /^#\/obs/.test(location.hash || "") ? "obs" : "home";   /* d'où vient la photo : page Observations ou accueil */
     REC.area = REC.forceArea !== undefined ? REC.forceArea : obsArea();   /* parc ou pays choisi avant la photo : la carte « Choisir sur la carte » y sera centrée */
+    REC.onObsSaved = null;
     delete REC.forceArea;
     recShow({ title: T().camWork, bar: null, buttons: [] });
     recPrepare(file).then(function (url) {
@@ -1328,10 +1329,18 @@ body.is-fiche .footer { padding-bottom: 100px; }
         var img = URL.createObjectURL(rec.blob);
         aiAsk(rec.blob).then(function (res) {
           bt.disabled = false; bt.textContent = T().pendAi;
-          aiShow(res, img, {
+          var o = {
+            ctx: "home",
             onFiche: function (id) { if (!isSeen(id)) toggleSeen(id); pendDelete(rec.id).then(function () { location.hash = "#/a/" + id; }); },
+            /* noter l'observation, comme après une photo normale ; la photo quitte la liste une fois l'observation enregistrée */
+            obs: function (id) { REC.onObsSaved = function () { if (!isSeen(id)) toggleSeen(id); pendDelete(rec.id).then(draw); }; obsStart(id, img); },
             extra: [{ label: T().removeFromList, fn: function () { recHide(); pendDelete(rec.id).then(draw); } }]
-          });
+          };
+          /* sans clé d'activation : pas d'ajout d'observation, bouton verrouillé vers la page de la clé (comme pour une photo normale) */
+          if (!obsOn()) { o.obs = null; var rk = res && res.result && res.result.kind; if (rk && rk !== "other" && rk !== "none") o.extra.unshift({ label: keyLockLabel(), fn: function () { recHide(); location.hash = "#/cle"; } }); }
+          REC.area = obsArea(); REC.onObsSaved = null;
+          REC.showResult = function () { aiShow(res, img, o); };   /* flèche retour des écrans de l'observation */
+          aiShow(res, img, o);
         }, function (e) {
           bt.disabled = false; bt.textContent = T().pendAi;
           aiFailed[rec.id] = true; draw();
@@ -2095,6 +2104,7 @@ body.is-fiche .footer { padding-bottom: 100px; }
     var rec = { id: obsNewId(), animal: aid, lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, ts: Math.round(ts), park: pk };
     var q = obsQ(); q.push({ data: rec }); obsQSave(q);
     acctAddObs(rec);
+    if (REC.onObsSaved) { var cb = REC.onObsSaved; REC.onObsSaved = null; cb(); }   /* photo « À vérifier » : on la retire de la liste */
     askPersist();
     obsFlush().then(function () {
       var queued = obsInQueue(rec.id), hash = "#/obs/" + (pk || "none");

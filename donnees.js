@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.4",
+    version: "4.6.5",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-08",
+      title: { en: "Photos to check: add the sighting", fr: "Photos à vérifier : noter l’observation" },
+      text: { en: "When a photo kept for later is checked by the smart detector, you can now add the sighting, as after a normal photo. Once the sighting is saved, the photo leaves the “To check” list and the animal is marked as seen.", fr: "Quand une photo gardée pour plus tard est vérifiée par le détecteur intelligent, vous pouvez maintenant noter l’observation, comme après une photo normale. Une fois l’observation enregistrée, la photo quitte la liste « À vérifier » et l’animal est coché « vu »." },
+      src: []
+    },
     {
       date: "2026-12-07",
       title: { en: "Clearer menu", fr: "Menu plus clair" },

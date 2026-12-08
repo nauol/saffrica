@@ -644,6 +644,27 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await go("#/verify"); await W(600);
     exige(await nb(".pitem") === avant - 1, "la photo n'est pas retirée de la liste");
   });
+  await verif("À vérifier : l'IA reconnaît l'animal → noter l'observation", async () => {
+    relais = { result: { animal: false } };
+    await photoDepuis("#/id");
+    await clicBouton("Garder pour vérifier plus tard"); await W(800);
+    await clicBouton("Voir la liste"); await W(800);
+    const avant = await nb(".pitem");
+    if (process.env.SAFF_TRACE) console.log("   À vérifier :", avant, await page.$$eval(".pitem .rbtn", (l) => l.map((b) => b.textContent)), await txt("#rec h2").catch(() => ""));
+    relais = { result: { animal: true, sure: true, sci: "Panthera leo", name_fr: "Lion", name_en: "Lion" } };
+    await page.click(`.pitem .rbtn:text-is("Vérifier avec le détecteur intelligent")`);
+    await page.waitForSelector("#rec h2:has-text('Lion')", { timeout: 10000 });
+    exige((await boutons()).includes("Noter l’observation"), "pas de « Noter l’observation » après la vérification : " + (await boutons()).join(" | "));
+    posts.length = 0;
+    await clicBouton("Noter l’observation"); await clicBouton("Non, photo plus ancienne");
+    await page.fill("#obsCoord", "-24.39, 31.78"); await clicBouton("Continuer");
+    await clicBouton("Enregistrer"); await W(1500);
+    exige(posts.length === 1 && posts[0].animal === "lion" && posts[0].park === "kruger", "l'observation n'est pas envoyée : " + JSON.stringify(posts));
+    await page.evaluate(() => { const r = document.getElementById("rec"); if (r) r.hidden = true; });
+    await go("#/verify"); await W(600);
+    exige(await nb(".pitem") === avant - 1, "la photo vérifiée reste dans la liste après l'observation");
+    exige((await page.evaluate(() => localStorage.getItem("saffrica-seen") || "")).includes("lion"), "le lion n'est pas coché « vu »");
+  });
 
   /* ---------- clé d'activation (4.4.0) ---------- */
   const sansCle = async (act) => {
