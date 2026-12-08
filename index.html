@@ -401,8 +401,9 @@ p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px
 .pendlink { display: inline-block; margin: 0 0 10px; padding: 8px 14px; border-radius: 999px; background: #c0392b; color: #fff; font-weight: 700; text-decoration: none; }
 .pitem { display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin: 0 0 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .pitem img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; flex: none; background: #000; }
-.pitem .pb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pitem .rbtn { padding: 8px 12px; font-size: .9rem; }
+.pitem > div { flex: 1; min-width: 0; }
+.pitem .pb { display: grid; gap: 8px; margin-top: 10px; }   /* boutons empilés, tous de la même largeur */
+.pitem .rbtn { width: 100%; padding: 10px 12px; font-size: .92rem; }
 
 /* --- fenêtres (photo, conditions, choix) --- */
 .recbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -422,7 +423,11 @@ p.keymsg:not(.meta) { font-weight: 650; color: var(--brand); margin-bottom: 14px
 .rbtn { border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 650; font-size: 1rem; background: var(--fill); color: var(--ink); cursor: pointer; }
 .rbtn.primary { background: var(--brand); color: #fff; }
 .rbtn.ghost { background: transparent; color: var(--muted); font-weight: 600; }
-.recbtns .rbtn.primary { flex: 1 1 100%; }
+/* boutons des fenêtres : tous de la même largeur, l'un sous l'autre ; deux boutons secondaires seuls (ex. Réessayer + Fermer)
+   se partagent une ligne et font ensemble la largeur du bouton du dessus (classe half, posée par recShow) */
+.recbtns .rbtn { flex: 1 1 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.recbtns .rbtn.half { flex: 1 1 0; min-width: 0; }
+.rbtn .caret { width: 14px; height: 14px; }
 /* boutons larges avec icône (choix photo / galerie dans l'appli) : même taille, icônes au même endroit */
 .recbtns .rbtn.wide { flex: 1 1 100%; position: relative; padding-left: 52px; padding-right: 52px; }
 .rbtn.wide svg { position: absolute; left: 20px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); }   /* icônes alignées l'une au-dessus de l'autre, texte centré */
@@ -1167,6 +1172,9 @@ body.is-fiche .footer { padding-bottom: 100px; }
       bt.type = "button"; bt.className = "rbtn" + (x.primary ? " primary" : "") + (x.cls ? " " + x.cls : ""); if (x.icon) bt.innerHTML = x.icon + "<span>" + esc(x.label) + "</span>"; else bt.textContent = x.label; bt.onclick = x.fn;
       box.appendChild(bt);
     });
+    /* exactement deux boutons secondaires côte à côte, au texte court : sur une même ligne, moitié-moitié */
+    var sec = [].filter.call(box.children, function (b) { return !/\b(primary|ghost|wide)\b/.test(b.className); });
+    if (sec.length === 2 && sec[0].nextElementSibling === sec[1] && sec.every(function (b) { return b.textContent.length <= 16; })) sec.forEach(function (b) { b.classList.add("half"); });
     if (o.back) el.querySelector(".recback").onclick = o.back;
     if (o.after) o.after(el);
   }
