@@ -621,6 +621,9 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     await photoDepuis("#/id");
     const b = await boutons();
     exige(b.includes("Réessayer") && b.includes("Garder pour vérifier plus tard"), "boutons d'échec absents : " + b.join(" | "));
+    /* boutons de même taille (4.6.6) : Réessayer + Fermer ensemble = largeur du bouton vert */
+    const l = await page.evaluate(() => [...document.querySelectorAll("#rec .recbtns .rbtn")].map((x) => Math.round(x.getBoundingClientRect().width)));
+    exige(l.length === 3 && Math.abs(l[1] + l[2] + 8 - l[0]) <= 2 && Math.abs(l[1] - l[2]) <= 1, "largeurs des boutons inégales : " + l.join(", "));
     relaisStatus = 200;
   });
   await verif("photo : hors ligne → garder pour plus tard", async () => {

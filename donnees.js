@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.5",
+    version: "4.6.6",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-08",
+      title: { en: "Buttons all the same size", fr: "Boutons tous de la même taille" },
+      text: { en: "Buttons placed one under the other now all have the same width. When two small buttons share a line, together they are as wide as the button above.", fr: "Les boutons placés l’un sous l’autre ont maintenant tous la même largeur. Quand deux petits boutons sont sur la même ligne, ensemble ils font la largeur du bouton du dessus." },
+      src: []
+    },
     {
       date: "2026-12-08",
       title: { en: "Photos to check: add the sighting", fr: "Photos à vérifier : noter l’observation" },
