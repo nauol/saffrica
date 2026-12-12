@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.6",
+    version: "4.6.7",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-12",
+      title: { en: "Activation key: 6 devices at most", fr: "Clé d’activation : 6 appareils au plus" },
+      text: { en: "To protect the animals, a key is deactivated as a precaution if its account is signed in on more than 6 devices used in the last 30 days.", fr: "Pour protéger les animaux, une clé est désactivée par précaution si son compte est connecté sur plus de 6 appareils utilisés dans les 30 derniers jours." },
+      src: []
+    },
     {
       date: "2026-12-08",
       title: { en: "Buttons all the same size", fr: "Boutons tous de la même taille" },

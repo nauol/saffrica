@@ -43,6 +43,7 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
       srv.keyTries.push(body.key);
       if (srv.keyFails >= 5) return r.fulfill({ status: 429, json: { error: "pause", wait: 60 } });
       const k = String(body.key || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (k === "SAFFSUSPSUSPSUSPSUSP") return r.fulfill({ status: 403, json: { error: "suspendue", activation: srv.act } });
       if (k === "SAFFAVIEAVIEAVIEAVIE") { srv.act = { active: true, expires_at: Date.UTC(9999, 11, 31) }; return r.fulfill({ json: { ok: true, activation: srv.act } }); }
       if (k === "SAFFBONNECLEAAAAAAAA") { srv.act = { active: true, expires_at: Date.now() + 182 * 864e5 }; return r.fulfill({ json: { ok: true, activation: srv.act } }); }
       srv.keyFails++;
@@ -744,6 +745,16 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     exige(posts.length === n0 && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 1 && !JSON.parse(localStorage.getItem("saffrica-obsq"))[0].bad), "sans clé, l'observation en attente est envoyée ou perdue");
     await sansCle({ active: true, expires_at: Date.now() + 150 * 864e5 });
     exige(posts.some((p) => p.id === "attente-0001") && await page.evaluate(() => JSON.parse(localStorage.getItem("saffrica-obsq")).length === 0), "avec une clé valide, l'observation en attente n'est pas envoyée");
+  });
+  await verif("clé d'activation : désactivée par précaution (plus de 6 appareils) → message, Observations verrouillé", async () => {
+    await sansCle({ active: false, expires_at: Date.now() - 60e3, suspended: true });
+    exige(/désactivée par précaution : votre compte est connecté sur plus de 6 appareils/.test(await txt("#rec h2")), "message de clé désactivée absent : « " + await txt("#rec h2") + " »");
+    await clicBouton("Fermer");
+    exige(await nb('.qa.obs.locked') === 1, "Observations pas verrouillé avec une clé désactivée");
+    await go("#/cle"); await W(300);
+    exige(/désactivée par précaution/.test(await txt("#keyState")) && await nb("#keyIn") === 1, "page de la clé : état désactivé absent");
+    await page.fill("#keyIn", "SAFF-SUSP-SUSP-SUSP-SUSP"); await page.click("#keyOk"); await W(500);
+    exige(/désactivée par précaution/.test(await txt("#keyMsg")), "clé désactivée retapée : « " + await txt("#keyMsg") + " »");
   });
   await verif("clé d'activation : clé à vie → « Valable à vie »", async () => {
     await sansCle({ active: false, expires_at: null });
