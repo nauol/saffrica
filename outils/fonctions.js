@@ -846,6 +846,38 @@ module.exports = async function fonctions({ browser, base, D, I, pb, log }) {
     exige(!errs.length, "erreur JavaScript dans l'appli : " + errs.join(" / "));
     await actx.close();
   });
+  await verif("tirer pour actualiser : rond vert tout en haut, la page se recharge", async () => {
+    await go("#/mine"); await W(300);
+    const tire = (dist, sel) => page.evaluate(async ([dist, sel]) => {
+      const el = document.querySelector(sel || "#app"), r = el.getBoundingClientRect(), x = r.left + 60, y = Math.max(r.top, 0) + 40;
+      const tp = (yy) => new Touch({ identifier: 1, target: el, clientX: x, clientY: yy });
+      const ev = (type, yy) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [tp(yy)], changedTouches: [tp(yy)] }));
+      document.getElementById("app").insertAdjacentHTML("beforeend", '<i id="ptrMark"></i>');
+      ev("touchstart", y);
+      for (let i = 1; i <= 10; i++) { ev("touchmove", y + dist * i / 10); await new Promise((ok) => setTimeout(ok, 16)); }
+      const p = document.querySelector(".ptr"), vu = p ? getComputedStyle(p).opacity : "0", pret = p ? p.classList.contains("ready") : false;
+      ev("touchend", y + dist);
+      return { vu: Number(vu), pret };
+    }, [dist, sel]);
+    let r = await tire(60);
+    exige(r.vu > 0.3 && !r.pret, "petit geste : le rond n'apparaît pas ou se dit déjà prêt " + JSON.stringify(r));
+    await W(500);
+    exige(await page.$("#ptrMark"), "petit geste : la page a été rechargée alors qu'on n'a pas tiré assez");
+    r = await tire(220);
+    exige(r.pret, "grand geste : le rond ne passe pas au vert " + JSON.stringify(r));
+    await W(150);
+    exige(await page.$(".ptr.spin"), "après avoir lâché, le rond ne tourne pas");
+    await W(1200);
+    exige(!(await page.$("#ptrMark")) && !(await page.$(".ptr.spin")), "après avoir tiré, la page n'est pas rechargée ou le rond reste affiché");
+    exige(/Mes animaux/.test(await txt("#app")), "la page rechargée n'est plus « Mes animaux »");
+    await page.evaluate(() => window.scrollTo(0, 400)); await W(100);
+    r = await tire(220);
+    exige(!r.pret && r.vu === 0, "le rond apparaît alors que la page n'est pas tout en haut");
+    await W(300);
+    await go("#/obs/kruger"); await W(600);
+    r = await tire(220, ".obsmap");
+    exige(!r.pret && r.vu === 0, "tirer sur la carte des observations déclenche l'actualisation (la carte doit pouvoir bouger)");
+  });
   await verif("site : pas de choix photo / galerie (le navigateur le propose déjà)", async () => {
     await go("#/obs/c/za"); await W(300);
     const [fc] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }), page.click("#photoBtn")]);
