@@ -5,7 +5,7 @@
  */
 window.APP_DATA = {
   meta: {
-    version: "4.6.8",
+    version: "4.6.9",
     lastChecked: "2026-11-15",
     nextUpdate: "2027-01-01"
   },
@@ -7591,6 +7591,12 @@ window.APP_DATA = {
 
   /* News and update log, newest first. Shown on the "What’s new" page. */
   updates: [
+    {
+      date: "2026-12-13",
+      title: { en: "Activation keys: 1 month", fr: "Clés d’activation : 1 mois" },
+      text: { en: "A new activation key now lasts 1 month from its activation.", fr: "Une nouvelle clé d’activation dure maintenant 1 mois à partir de son activation." },
+      src: []
+    },
     {
       date: "2026-12-13",
       title: { en: "Pull to refresh", fr: "Tirer pour actualiser" },
