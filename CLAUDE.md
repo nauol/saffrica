@@ -221,6 +221,7 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 **À faire, par ordre** :
 1. ~~Clé d'activation (§15)~~ : **terminée** (3 relais à jour et vérifiés : comptes, observations, photo).
 2. **Supprimer les observations de test** dans Cloudflare D1 avant la sortie publique (voir §13).
+2b. **Ajouter de vraies observations avant de présenter l'appli aux agences** (idée de l'utilisateur, 13 déc. 2026) : des amis avec une clé ajoutent des observations réelles (sur place, ou depuis d'anciennes photos de safari avec « Choisir sur la carte » + la vraie date), pour que la carte ait du contenu. Jamais de positions inventées (règle des conditions : observations réelles uniquement).
 3. **Règles contre le braconnage** (§13.4) : en grande partie traitées par la clé d'activation.
 4. **Barre « Animal déjà vu »** qui recouvre encore le bas des fiches (l'utilisateur avait dit de ne pas y toucher : lui redemander).
 5. **1er janvier 2027** (repoussée par l'utilisateur) : mise à jour des données (statuts UICN, vautours).
