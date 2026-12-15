@@ -227,3 +227,4 @@ Une tâche planifiée « Vérification mensuelle saffrica » tourne le 1er de ch
 4. **Barre « Animal déjà vu »** qui recouvre encore le bas des fiches (l'utilisateur avait dit de ne pas y toucher : lui redemander).
 5. **1er janvier 2027** (repoussée par l'utilisateur) : mise à jour des données (statuts UICN, vautours).
 6. Plus tard : vrais nombres de mammifères sourcés (option B, §5) ; modèle agences (§14).
+7. **Limiter la vérification photo** (identification par l'IA) à cause des limites de la clé Gemini gratuite (demandé par l'utilisateur le 15 déc. 2026). Aujourd'hui : 100 photos par jour et par compte (`PHOTOS_PAR_JOUR`, relais `saffrica-relais`, §18). Revoir ce chiffre et les quotas réels de la clé avant d'avoir beaucoup d'utilisateurs (voir aussi §14, Gemini gratuit ou payant).
